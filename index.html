@@ -1050,7 +1050,14 @@ body.locked #app,body.locked .shell{visibility:hidden}
 .lg-btn{height:46px!important;font-size:15px!important;justify-content:center;border-radius:12px!important}
 .lg-foot{margin:4px 0 0;font-size:12px;color:var(--muted);text-align:center}
 .who{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ov-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.ov-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.ov-kpis>.ov-k.kpi-w{--kc:#D92D20}.ov-kpis>.ov-k.kpi-w.ok{--kc:#0E7C5A}
+.ov-kpis>.ov-k.kpi-w.bad{background:linear-gradient(180deg,#FFF5F4,#fff)!important;border-color:#F6C9C4!important}
+.ov-kpis>.ov-k.kpi-w.bad .s{color:var(--late);font-weight:600}.ov-kpis>.ov-k.kpi-w.ok .s{color:var(--ok);font-weight:600}
+.ov-k b small{font-size:.5em;color:var(--muted);font-weight:600;margin-left:2px}
+.ov-kpis>.ov-k.kpi-w::after{-webkit-mask-image:linear-gradient(90deg,#000 var(--fill),rgba(0,0,0,.12) var(--fill))!important;mask-image:linear-gradient(90deg,#000 var(--fill),rgba(0,0,0,.12) var(--fill))!important}
+@media (max-width:900px){.ov-kpis{grid-template-columns:1fr 1fr!important}.ov-kpis>.ov-k.kpi-w{grid-column:1/-1}}
+.ol-sort{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit}.ol-sort i{font-style:normal;font-size:10px;opacity:.45}.ol-sort:hover{color:var(--ink)}.ol-sort.on{color:var(--accent)}.ol-sort.on i{opacity:1}
 /* ===== end executive */
 
 </style>
@@ -1389,13 +1396,23 @@ function ovLine(c,hide){hide=hide||{};
     <div class="ol-note">${note?`<span class="ol-tx">${esc(note)}</span>`:'<span class="muted">—</span>'}</div>
   </a>`;
 }
+const OL_DEF={thicong:["kt",1],hopdong:["ho",1],hoan:["name",1],all:["",1]};
 function ovList(list,grouped){
   const HIDE={thicong:{ho:1,wf:1},hopdong:{bs:1,kt:1,pg:1},hoan:{ho:1,bs:1,kt:1,pg:1}};
-  const mk=(hide)=>{hide=hide||{};const cols=["minmax(220px,2.1fr)"].concat(hide.ho?[]:["120px"],hide.bs?[]:["140px"],hide.kt?[]:["150px"],hide.pg?[]:["150px"],["minmax(200px,2.4fr)"]).join(" ");
-    return {style:`--olc:${cols}`,head:`<div class="ol-head"><span>Chi nhánh</span>${hide.ho?"":"<span>Nhận nhà</span>"}${hide.bs?"":"<span>Khởi công XD</span>"}${hide.kt?"":"<span>Khai trương</span>"}${hide.pg?"":hide.wf?"<span>Tiến độ WF</span>":"<span>Tiến độ</span>"}<span>Ghi chú / vướng mắc</span></div>`};};
-  if(!grouped){const m=mk();return `<div class="panel ol" style="${m.style}">${m.head}${list.map(c=>ovLine(c)).join("")}</div>`;}
-  return TRACK.concat([["hoan","Tạm hoãn","hold","Vướng pháp lý, giấy phép, chủ nhà… hoặc dừng triển khai"]]).map(t=>{const L=list.filter(c=>t[0]==="hoan"?isHoan(c.st):!isHoan(c.st)&&trackOf(c.st)===t[0]);
-    const m=mk(HIDE[t[0]]);
+  const DEF=OL_DEF;
+  S.olSort=S.olSort||{};
+  const wfP=c=>{const a=c.wfs.filter(x=>x.app);return a.length?a.reduce((s,x)=>s+x.p,0)/a.length:0;};
+  const val=(c,k,g)=>k==="name"?String(c.st.name||""):k==="ho"?c.st.handover||"":k==="bs"?((buildStartOf(c)||{}).d||""):k==="kt"?c.st.openDate||"":k==="pg"?(g==="thicong"?wfP(c):c.prog):"";
+  const sortL=(L,g)=>{const [k,dir]=S.olSort[g]||DEF[g]||["",1];if(!k)return L;
+    return L.slice().sort((a,b)=>{const x=val(a,k,g),y=val(b,k,g);
+      if(k==="pg")return (x-y)*dir;if(k==="name")return x.localeCompare(y,"vi")*dir;
+      if(!x&&!y)return 0;if(!x)return 1;if(!y)return -1;return x.localeCompare(y)*dir;});};
+  const th=(g,k,l)=>{const [sk,dir]=S.olSort[g]||DEF[g]||["",1];const on=sk===k;return `<button type="button" class="ol-sort ${on?"on":""}" data-olsort="${g}|${k}" title="Sắp xếp theo ${l.toLowerCase()}">${l}<i>${on?(dir>0?"▲":"▼"):"↕"}</i></button>`;};
+  const mk=(hide,g)=>{hide=hide||{};const cols=["minmax(220px,2.1fr)"].concat(hide.ho?[]:["120px"],hide.bs?[]:["140px"],hide.kt?[]:["150px"],hide.pg?[]:["150px"],["minmax(200px,2.4fr)"]).join(" ");
+    return {style:`--olc:${cols}`,head:`<div class="ol-head">${th(g,"name","Chi nhánh")}${hide.ho?"":th(g,"ho","Nhận nhà")}${hide.bs?"":th(g,"bs","Khởi công XD")}${hide.kt?"":th(g,"kt","Khai trương")}${hide.pg?"":th(g,"pg",hide.wf?"Tiến độ WF":"Tiến độ")}<span>Ghi chú / vướng mắc</span></div>`};};
+  if(!grouped){const m=mk({},"all");return `<div class="panel ol" style="${m.style}">${m.head}${sortL(list,"all").map(c=>ovLine(c)).join("")}</div>`;}
+  return TRACK.concat([["hoan","Tạm hoãn","hold","Vướng pháp lý, giấy phép, chủ nhà… hoặc dừng triển khai"]]).map(t=>{const L=sortL(list.filter(c=>t[0]==="hoan"?isHoan(c.st):!isHoan(c.st)&&trackOf(c.st)===t[0]),t[0]);
+    const m=mk(HIDE[t[0]],t[0]);
     return `<div class="panel ol ol-g-${t[2]}" style="${m.style}"><div class="ol-gh"><span class="dot ${t[2]}"></span><b>${t[1]}</b><span class="ol-n">${L.length}</span><span class="muted">${t[3]}</span></div>
       ${L.length?m.head+L.map(c=>ovLine(c,HIDE[t[0]])).join(""):`<div class="ol-empty">Không có căn nào</div>`}</div>`;}).join("");
 }
@@ -1404,6 +1421,9 @@ function viewOverview(){
   const act=all.filter(c=>c.sk==="run");
   const acts=actions(all);
   const near=act.filter(c=>c.dKT!==null&&c.dKT>=0&&c.dKT<=14).length;
+  const KPI_W=2,wS=addDays(T,-((new Date(toT(T)).getUTCDay()+6)%7)),wE=addDays(wS,6);
+  const wkL=all.filter(c=>c.st.openDate&&c.st.openDate>=wS&&c.st.openDate<=wE&&!isHoan(c.st)&&!isTL(c.st));
+  const wkN=wkL.length,wkOk=wkN>=KPI_W,wkFill=Math.min(100,Math.round(wkN/KPI_W*100));
   const late=acts.filter(a=>a.kind==="late").length;
   const matLate=act.reduce((a,c)=>a+(c.plan&&c.planOn?c.plan.mats.filter(m=>m.w.k==="late").length:0),0);
   const doingN=act.filter(c=>c.st.handover&&c.st.handover<=T).length;
@@ -1413,6 +1433,7 @@ function viewOverview(){
   h+=`<div class="ov-kpis">
     <button type="button" class="ov-k" data-filter="dang"><span class="l">Đang triển khai</span><b>${act.length}</b><span class="s">căn · ${doingN} căn đã nhận nhà</span></button>
     <a class="ov-k ${near?"warn":""}" href="#cap-nhat-lich"><span class="l">Khai trương trong 14 ngày</span><b>${near}</b><span class="s">căn · xem lịch khai trương →</span></a>
+    <a class="ov-k kpi-w ${wkOk?"ok":"bad"}" href="#cap-nhat-lich" style="--fill:${wkFill}%" title="${esc(wkL.map(c=>fd(c.st.openDate)+" · "+(c.st.name||"")).join("\n")||"Chưa có căn nào khai trương tuần này")}"><span class="l">KPI khai trương tuần này (${fd(wS)}–${fd(wE)})</span><b>${wkN}<small>/${KPI_W}</small></b><span class="s">${wkOk?"Đạt KPI "+KPI_W+" căn/tuần":"⚠ Thiếu "+(KPI_W-wkN)+" căn so với KPI "+KPI_W+" căn/tuần"}</span></a>
   </div>`;
   const F=[["dang","Đang theo dõi",c=>!c.opened],["kt","Đã khai trương",c=>c.opened&&!c.st.hold],["hoan","Tạm hoãn",c=>!c.opened&&isHoan(c.st)],["all","Tất cả",()=>true]];
   const fx=F.find(f=>f[0]===S.filter)||F[0];
@@ -2089,6 +2110,7 @@ window.addEventListener("resize",fitSched);
 app.addEventListener("click",e=>{
   const t=e.target.closest("button,[data-go]");if(!t) return;
   if(t.dataset.filter){S.filter=t.dataset.filter;render();return;}
+  if(t.dataset.olsort){const [g,k]=t.dataset.olsort.split("|");S.olSort=S.olSort||{};const cur=S.olSort[g]||OL_DEF[g];S.olSort[g]=[k,cur&&cur[0]===k?-cur[1]:1];render();return;}
   if(t.dataset.afilter){S.actFilter=t.dataset.afilter;render();return;}
   if(t.dataset.go){location.hash="cn-"+t.dataset.go;return;}
   if(t.dataset.jump){if(t.dataset.jump==="sec-c"&&!S.secCOpen){S.secCOpen=true;render();}const el=document.getElementById(t.dataset.jump);if(el)el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});return;}
