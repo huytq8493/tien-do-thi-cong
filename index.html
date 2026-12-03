@@ -2457,16 +2457,16 @@ function schedText(){
   const keys=Object.keys(grp).sort((a,b)=>(a||"9999").localeCompare(b||"9999"));
   const line=c=>{const st=c.st,b=buildOf(st),z=bizOf(st);
     const parts=[st.name||"(chưa đặt tên)",b||(z.length?"":st.type||""),z.join(" / ")];
-    const info=(st.sched&&st.sched.reason)||String(st.note||"").split(" · ")[0];
+    const info=String(st.note||"").trim()||(st.sched&&st.sched.reason)||"";
     parts.push(info);
     if(!(st.handover&&st.handover<=T)&&!/nhận nhà/i.test(String(info||"")))parts.push(st.handover?"Dự kiến nhận nhà: "+fdy(st.handover):"Chưa có ngày nhận nhà");
     return "- "+parts.filter(Boolean).join(" – ")+".";};
   let out="Cập nhật lịch khai trương/hoàn công:\n";
   keys.forEach(k=>{out+="\n🗓 "+(k?"Ngày khai trương "+fdy(k):"Chưa có ngày khai trương")+":\n"+grp[k].sort((a,b)=>String(a.st.name).localeCompare(String(b.st.name),"vi")).map(line).join("\n")+"\n";});
   const tl=allCalc().filter(c=>!c.opened&&!c.st.hold&&isTL(c.st)).sort((a,b)=>String(a.st.openDate||"9999").localeCompare(b.st.openDate||"9999"));
-  if(tl.length) out+="\n📦 Thanh lý / trả mặt bằng:\n"+tl.map(c=>{const st=c.st,info=(st.sched&&st.sched.reason)||String(st.note||"").split(" · ")[0];return "- "+[st.name||"(chưa đặt tên)",info,st.openDate?"Trả mặt bằng: "+fdy(st.openDate):"Chưa có ngày trả mặt bằng"].filter(Boolean).join(" – ")+".";}).join("\n")+"\n";
+  if(tl.length) out+="\n📦 Thanh lý / trả mặt bằng:\n"+tl.map(c=>{const st=c.st,info=String(st.note||"").trim()||(st.sched&&st.sched.reason)||"";return "- "+[st.name||"(chưa đặt tên)",info,st.openDate?"Trả mặt bằng: "+fdy(st.openDate):"Chưa có ngày trả mặt bằng"].filter(Boolean).join(" – ")+".";}).join("\n")+"\n";
   const hold=allCalc().filter(c=>c.st.hold);
-  if(hold.length) out+="\n⏸ Tạm hoãn:\n"+hold.map(c=>"- "+(c.st.name||"")+((c.st.sched&&c.st.sched.reason)?": "+c.st.sched.reason:"")).join("\n")+"\n";
+  if(hold.length) out+="\n⏸ Tạm hoãn:\n"+hold.map(c=>"- "+(c.st.name||"")+((String(c.st.note||"").trim()||(c.st.sched&&c.st.sched.reason))?": "+(String(c.st.note||"").trim()||c.st.sched.reason):"")).join("\n")+"\n";
   return out.trim();
 }
 function viewSchedule(){
