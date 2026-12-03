@@ -2462,7 +2462,7 @@ function schedText(){
     if(!(st.handover&&st.handover<=T)&&!/nhận nhà/i.test(String(info||"")))parts.push(st.handover?"Dự kiến nhận nhà: "+fdy(st.handover):"Chưa có ngày nhận nhà");
     return "- "+parts.filter(Boolean).join(" – ")+".";};
   let out="Cập nhật lịch khai trương/hoàn công:\n";
-  keys.forEach(k=>{out+="\n🗓 "+(k?"Ngày khai trương "+fdy(k):"Chưa có ngày khai trương")+":\n"+grp[k].sort((a,b)=>String(a.st.name).localeCompare(String(b.st.name),"vi")).map(line).join("\n")+"\n";});
+  keys.forEach(k=>{out+="\n🗓 "+(k?"Ngày khai trương "+fdy(k):"Chưa có ngày khai trương")+":\n"+grp[k].sort((a,b)=>String(a.st.handover||"9999").localeCompare(String(b.st.handover||"9999"))||String(a.st.name).localeCompare(String(b.st.name),"vi")).map(line).join("\n")+"\n";});
   const tl=allCalc().filter(c=>!c.opened&&!c.st.hold&&isTL(c.st)).sort((a,b)=>String(a.st.openDate||"9999").localeCompare(b.st.openDate||"9999"));
   if(tl.length) out+="\n📦 Thanh lý / trả mặt bằng:\n"+tl.map(c=>{const st=c.st,info=String(st.note||"").trim()||(st.sched&&st.sched.reason)||"";return "- "+[st.name||"(chưa đặt tên)",info,st.openDate?"Trả mặt bằng: "+fdy(st.openDate):"Chưa có ngày trả mặt bằng"].filter(Boolean).join(" – ")+".";}).join("\n")+"\n";
   const hold=allCalc().filter(c=>c.st.hold);
