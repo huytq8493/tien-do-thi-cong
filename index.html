@@ -2239,7 +2239,7 @@ const RL_STATUS=["Chưa xếp lịch","Đang xếp lịch","Đang thi công","Do
 const RL_STK={"Chưa xếp lịch":"na","Đang xếp lịch":"hold","Đang thi công":"run","Done":"ok","Cancel":"late"};
 const RL_LYK={"Chưa duyệt":"na","Đang duyệt":"soon","Đã duyệt Layout":"ok","Cancel":"late"};
 const RL_F=[["stt","Mã / STT","text"],["name","Cửa hàng","text"],["addr","Địa chỉ","text"],["region","Khu vực / Tỉnh","text"],["area","Diện tích sàn (m2)","number"],
-  ["fashion","CN Fashion","sel",["","Có","Không"]],["fashionStatus","Tình trạng hoạt động Fashion","text"],["priority","Thứ tự ưu tiên","text"],["revenue","Doanh thu T8","number"],
+  ["fashion","CN Fashion","sel",["","Có","Không"]],["fashionStatus","Tình trạng hoạt động Fashion","text"],["priority","Thứ tự ưu tiên","text"],
   ["layoutStatus","Tiến độ duyệt layout","sel",RL_LAYOUT],["layoutLink","Link layout","text"],["build","Xây dựng","sel",["","Có","Không"]],
   ["schedFrom","Lịch thi công — từ ngày","date"],["schedTo","Lịch thi công — đến ngày","date"],["status","Trạng thái relayout","sel",RL_STATUS],["reopen","Ngày khai trương lại","date"],["note","Ghi chú","area"]];
 function rlRec(){return DATA.stores[RL_ID];}
@@ -2266,10 +2266,10 @@ function viewRelayout(){
     <div class="right"><label class="search">${ic("search")}<input class="in" id="rlQ" type="search" placeholder="Tìm cửa hàng, địa chỉ…" value="${esc(S.rlQ||"")}"></label></div></div>`;
   if(!all.length) h+=`<div class="panel empty"><b>Chưa có cửa hàng nào trong kế hoạch relayout</b>Bấm “Thêm cửa hàng” để khai báo.</div>`;
   else if(!list.length) h+=`<div class="panel empty"><b>Không có cửa hàng phù hợp</b>Chọn trạng thái khác hoặc xoá từ khoá tìm kiếm.</div>`;
-  else h+=`<div class="panel tbl rl-tbl"><table><thead><tr>${th("stt","STT")}${th("name","Cửa hàng")}${th("area","Diện tích")}${th("fashion","Fashion")}${th("priority","Ưu tiên")}${th("revenue","Doanh thu T8")}${th("layoutStatus","Duyệt layout")}${th("build","Xây dựng")}${th("sched","Lịch thi công")}${th("status","Trạng thái")}${th("reopen","KT lại")}<th>Ghi chú</th></tr></thead><tbody>${list.map(x=>{
+  else h+=`<div class="panel tbl rl-tbl"><table><thead><tr>${th("stt","STT")}${th("name","Cửa hàng")}${th("area","Diện tích")}${th("fashion","Fashion")}${th("priority","Ưu tiên")}${th("layoutStatus","Duyệt layout")}${th("build","Xây dựng")}${th("sched","Lịch thi công")}${th("status","Trạng thái")}${th("reopen","KT lại")}<th>Ghi chú</th></tr></thead><tbody>${list.map(x=>{
       const st=x.status||"Chưa xếp lịch",ly=x.layoutStatus||"Chưa duyệt";
       return `<tr class="rl-row" data-rledit="${esc(x.id)}" tabindex="0"><td class="num">${esc(x.stt||"")}</td><td class="name"><b>${esc(x.name||"(chưa đặt tên)")}</b><small>${esc([x.addr,x.region].filter(Boolean).join(" · "))}</small></td>
-        <td class="num">${x.area!==""&&x.area!=null?esc(x.area):""}</td><td>${x.fashion?esc(x.fashion):""}${x.fashionStatus?`<small>${esc(x.fashionStatus)}</small>`:""}</td><td>${esc(x.priority||"")}</td><td class="num">${rlMoney(x.revenue)}</td>
+        <td class="num">${x.area!==""&&x.area!=null?esc(x.area):""}</td><td>${x.fashion?esc(x.fashion):""}${x.fashionStatus?`<small>${esc(x.fashionStatus)}</small>`:""}</td><td>${esc(x.priority||"")}</td>
         <td>${pill(RL_LYK[ly]||"na",ly)}${x.layoutLink?`<a class="rl-link" href="${esc(x.layoutLink)}" target="_blank" rel="noopener" data-stop="1">${ic("ext")}Layout</a>`:""}</td>
         <td>${x.build?pill(x.build==="Có"?"ok":"na",x.build==="Có"?"CÓ":"KHÔNG"):""}</td><td>${esc(rlSched(x))}</td><td>${pill(RL_STK[st]||"na",st)}</td><td>${x.reopen?fd(x.reopen):""}</td><td class="wrap">${esc(x.note||"")}</td></tr>`;}).join("")}</tbody></table></div>`;
   return h+`</section>`;
