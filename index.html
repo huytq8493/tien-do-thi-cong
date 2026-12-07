@@ -80,7 +80,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
   .mtop .logo{padding:0;flex:1;min-width:0}.mtop .logo-mark{width:30px;height:30px;font-size:11.5px}
   .mtop .sync span{display:none}
   .content{padding:16px max(16px,env(safe-area-inset-right,0px)) calc(86px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
     padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
   .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);text-decoration:none;padding:5px 2px;border-radius:9px;position:relative;font-weight:500}
   .tabbar a[aria-current="page"]{color:var(--accent)}
@@ -1058,6 +1058,18 @@ body.locked #app,body.locked .shell{visibility:hidden}
 .ov-kpis>.ov-k.kpi-w::after{-webkit-mask-image:linear-gradient(90deg,#000 var(--fill),rgba(0,0,0,.12) var(--fill))!important;mask-image:linear-gradient(90deg,#000 var(--fill),rgba(0,0,0,.12) var(--fill))!important}
 @media (max-width:900px){.ov-kpis{grid-template-columns:1fr 1fr!important}.ov-kpis>.ov-k.kpi-w{grid-column:1/-1}}
 .ol-sort{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit}.ol-sort i{font-style:normal;font-size:10px;opacity:.45}.ol-sort:hover{color:var(--ink)}.ol-sort.on{color:var(--accent)}.ol-sort.on i{opacity:1}
+.rl-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.rl-k{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:2px;border-top:3px solid var(--na)}
+.rl-k span{font-size:12.5px;color:var(--muted);font-weight:600}.rl-k b{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.rl-k.k-ok{border-top-color:var(--ok)}.rl-k.k-run{border-top-color:var(--run)}.rl-k.k-hold{border-top-color:var(--hold)}.rl-k.k-late{border-top-color:var(--late)}
+.rl-tbl table{min-width:1250px}.rl-tbl td{vertical-align:middle;font-size:13px}.rl-tbl td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.rl-tbl td.name{min-width:240px;max-width:320px;white-space:normal}.rl-tbl td.name b{font-weight:650}.rl-tbl td.num{text-align:right;white-space:nowrap}.rl-tbl td.wrap{white-space:normal;min-width:180px}
+.rl-row{cursor:pointer}.rl-row:hover td{background:#F8FAFB}
+.rl-link{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font-size:12px;font-weight:600}.rl-link svg.i{width:12px;height:12px}
+.pill.hold{background:var(--hold-soft);color:var(--hold)}
+.rl-mdl{width:min(760px,100%)!important;max-height:calc(100vh - 32px);overflow:auto}
+.rl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.rl-grid .field{display:flex;flex-direction:column;gap:4px}.rl-grid .field.wide{grid-column:1/-1}.rl-grid label{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+@media (max-width:900px){.rl-kpis{grid-template-columns:repeat(3,1fr)}.rl-grid{grid-template-columns:1fr}}
 /* ===== end executive */
 
 </style>
@@ -1325,6 +1337,7 @@ function render(){
   else if(S.view==="cn") h+=viewStore();
   else if(S.view==="viec-can-xu-ly") h+=viewActions();
   else if(S.view==="lich") h+=viewTimeline();
+  else if(S.view==="relayout") h+=viewRelayout();
   else if(S.view==="cap-nhat-lich") h+=viewSchedule();
   else if(S.view==="cau-hinh") h+=viewConfig();
   else h+=viewOverview();
@@ -1338,9 +1351,9 @@ function render(){
 function renderNav(){
   const all=S.ready.stores?allCalc():[]; const late=S.ready.stores?actions(all).filter(a=>a.kind==="late").length:0;
   const cur=S.view==="cn"?"tong-quan":S.view;
-  const t=[["tong-quan","Tổng quan","grid",all.filter(c=>c.sk==="run").length,false],["cap-nhat-lich","Lịch khai trương","cal",0,false],["lich","Lịch tiến độ","chart",0,false],["cau-hinh","Cấu hình","cog",0,false]];
+  const t=[["tong-quan","Tổng quan","grid",all.filter(c=>c.sk==="run").length,false],["cap-nhat-lich","Lịch khai trương","cal",0,false],["lich","Lịch tiến độ","chart",0,false],["relayout","Kế hoạch relayout","store",0,false],["cau-hinh","Cấu hình","cog",0,false]];
   document.getElementById("nav").innerHTML=t.map(([k,l,i,n,hot])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${ic(i)}${l}${n?`<span class="cnt ${hot?"hot":""}">${n}</span>`:""}</a>`).join("");
-  document.getElementById("tabbar").innerHTML=t.map(([k,l,i,n,hot])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${ic(i)}<span>${l.replace("Việc cần xử lý","Cần xử lý").replace("Lịch tiến độ","Lịch").replace("Lịch khai trương","Khai trương")}</span>${hot&&n?`<span class="dot">${n}</span>`:""}</a>`).join("");
+  document.getElementById("tabbar").innerHTML=t.map(([k,l,i,n,hot])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${ic(i)}<span>${l.replace("Việc cần xử lý","Cần xử lý").replace("Lịch tiến độ","Lịch").replace("Lịch khai trương","Khai trương").replace("Kế hoạch relayout","Relayout")}</span>${hot&&n?`<span class="dot">${n}</span>`:""}</a>`).join("");
 }
 function pill(k,t,cls){return `<span class="pill ${k} ${cls||""}">${esc(t)}</span>`;}
 function dots(c){
@@ -1955,7 +1968,7 @@ function applyOp(d,op){
   d.rev=(d.rev||0)+1; return d;
 }
 function toState(){
-  S.config=DATA.config;S.stores=DATA.stores;S.logs=DATA.logs;S.lastSync=DATA.lastSync||null;
+  S.config=DATA.config;S.stores=Object.fromEntries(Object.entries(DATA.stores).filter(([k])=>k!=="__rl"));S.logs=DATA.logs;S.lastSync=DATA.lastSync||null;
   S.syncEnabled=true;S.autoSync=SET.token?Number(SET.autoMin)||0:0;
   S.ready.stores=S.ready.config=S.ready.logs=true;
 }
@@ -2070,6 +2083,8 @@ async function importJson(file){
 }
 
 /* ---------- events ---------- */
+app.addEventListener("click",e=>{if(e.target.closest("a"))return;const r=e.target.closest("[data-rledit]");if(r){e.preventDefault();rlForm(r.dataset.rledit);}});
+app.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("rl-row"))rlForm(e.target.dataset.rledit);});
 app.addEventListener("toggle",e=>{if(e.target&&e.target.id==="secCd")S.secCOpen=e.target.open;},true);
 app.addEventListener("change",e=>{
   const el=e.target;
@@ -2104,7 +2119,7 @@ app.addEventListener("change",e=>{
   if(el.dataset.cm!=null){const m=S.cfgDraft.manual[+el.dataset.cm];m[el.dataset.f]=el.dataset.f==="offset"?Number(el.value)||0:el.value;return;}
   if(el.dataset.cw!=null){const w=S.cfgDraft.workflows[+el.dataset.cw];w.steps=el.value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.lastIndexOf("|");return i>0?{n:l.slice(0,i).trim(),p:Math.max(0,Math.min(100,Number(l.slice(i+1))||0))}:{n:l,p:0};});return;}
 });
-app.addEventListener("input",e=>{if(e.target.id==="q"){S.q=e.target.value;render();}if(e.target.id==="schedTxt"){S.schedEdit=e.target.value;fitSched();}});
+app.addEventListener("input",e=>{if(e.target.id==="q"){S.q=e.target.value;render();}if(e.target.id==="rlQ"){S.rlQ=e.target.value;render();const i=document.getElementById("rlQ");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}}if(e.target.id==="schedTxt"){S.schedEdit=e.target.value;fitSched();}});
 function fitSched(){const t=document.getElementById("schedTxt");if(!t)return;t.style.height="auto";t.style.height=(t.scrollHeight+4)+"px";}
 window.addEventListener("resize",fitSched);
 app.addEventListener("click",e=>{
@@ -2133,6 +2148,9 @@ app.addEventListener("click",e=>{
   if(t.id==="meSave"){const v=(document.getElementById("meIn").value||"").trim();if(!v)return;S.me=v;S.askName=false;try{localStorage.setItem("tdtc-me",v);}catch(e){}render();renderMe();return;}
   if(t.id==="hideTip"){S.tipHidden=true;try{localStorage.setItem("tdtc-tip","1");}catch(e){}render();return;}
   if(t.id==="exportCsv"){exportCsv();return;}
+  if(t.id==="rlCsv"){rlCsv();return;}
+  if(t.dataset.rlf!=null){S.rlF=t.dataset.rlf;render();return;}
+  if(t.dataset.rlsort){const k=t.dataset.rlsort,c=S.rlSort||["stt",1];S.rlSort=[k,c[0]===k?-c[1]:1];render();return;}
   if(t.id==="schedCopy"){const ta=document.getElementById("schedTxt");const v=ta?ta.value:"";(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast("Đã sao chép nội dung cập nhật lịch"),()=>{ta.select();document.execCommand("copy");toast("Đã sao chép nội dung cập nhật lịch");});return;}
   if(t.id==="schedReset"){S.schedEdit=null;render();return;}
   if(t.dataset.stab){S.schedTab=t.dataset.stab;render();return;}
@@ -2213,6 +2231,71 @@ function exportCsv(){
   const csv="﻿"+rows.map(r=>r.map(v=>{v=String(v??"");return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",")).join("\r\n");
   download("tien-do-thi-cong-"+today()+".csv",csv,"text/csv;charset=utf-8");
 }
+
+/* ---------- KẾ HOẠCH RELAYOUT (lưu trong bản ghi đặc biệt "__rl") ---------- */
+const RL_ID="__rl";
+const RL_LAYOUT=["Chưa duyệt","Đang duyệt","Đã duyệt Layout","Cancel"];
+const RL_STATUS=["Chưa xếp lịch","Đang xếp lịch","Đang thi công","Done","Cancel"];
+const RL_STK={"Chưa xếp lịch":"na","Đang xếp lịch":"hold","Đang thi công":"run","Done":"ok","Cancel":"late"};
+const RL_LYK={"Chưa duyệt":"na","Đang duyệt":"soon","Đã duyệt Layout":"ok","Cancel":"late"};
+const RL_F=[["stt","Mã / STT","text"],["name","Cửa hàng","text"],["addr","Địa chỉ","text"],["region","Khu vực / Tỉnh","text"],["area","Diện tích sàn (m2)","number"],
+  ["fashion","CN Fashion","sel",["","Có","Không"]],["fashionStatus","Tình trạng hoạt động Fashion","text"],["priority","Thứ tự ưu tiên","text"],["revenue","Doanh thu T8","number"],
+  ["layoutStatus","Tiến độ duyệt layout","sel",RL_LAYOUT],["layoutLink","Link layout","text"],["build","Xây dựng","sel",["","Có","Không"]],
+  ["schedFrom","Lịch thi công — từ ngày","date"],["schedTo","Lịch thi công — đến ngày","date"],["status","Trạng thái relayout","sel",RL_STATUS],["reopen","Ngày khai trương lại","date"],["note","Ghi chú","area"]];
+function rlRec(){return DATA.stores[RL_ID];}
+function rlItems(){const r=rlRec();return r&&r.items?Object.entries(r.items).filter(([,x])=>x&&!x._del).map(([id,x])=>({id,...x})):[];}
+function rlEnsure(){if(!rlRec())commit({t:"create",store:{id:RL_ID,name:"⚙ Kế hoạch relayout (dữ liệu hệ thống — không xoá)",kind:"relayout",items:{}}},true);}
+function rlSave(id,patch){if(!S.canWrite)return;rlEnsure();commit({t:"patch",id:RL_ID,patch:{items:{[id]:{...patch,updatedAt:now()}}}});}
+function rlNum(v){if(v===""||v==null)return "";if(typeof v==="number")return v;let t=String(v).replace(/[^\d.,-]/g,"");if(t.includes(","))t=t.replace(/\./g,"").replace(",",".");else if(/^-?\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");const n=Number(t);return t===""||isNaN(n)?"":n;}
+function rlMoney(v){return v===""||v==null?"":Number(v).toLocaleString("vi-VN");}
+function rlSched(x){if(!x.schedFrom&&!x.schedTo)return "";const a=x.schedFrom?fd(x.schedFrom):"?",b=x.schedTo?fd(x.schedTo):"";return b&&b!==a?a+" – "+b:a;}
+function viewRelayout(){
+  const all=rlItems(),q=(S.rlQ||"").trim().toLowerCase(),f=S.rlF||"all";
+  const cnt=k=>all.filter(x=>(x.status||"Chưa xếp lịch")===k).length;
+  const F=[["all","Tất cả",()=>true],...RL_STATUS.map(k=>[k,k,x=>(x.status||"Chưa xếp lịch")===k])];
+  const fx=F.find(z=>z[0]===f)||F[0];
+  const [sk,dir]=S.rlSort||["stt",1];
+  const val=x=>sk==="stt"||sk==="area"||sk==="revenue"?(rlNum(x[sk])===""?Infinity*dir:rlNum(x[sk])):sk==="sched"?(x.schedFrom||"9999"):String(x[sk]||"");
+  const list=all.filter(fx[2]).filter(x=>!q||[x.stt,x.name,x.addr,x.region,x.note].join(" ").toLowerCase().includes(q))
+    .sort((a,b)=>{const p=val(a),r=val(b);return (typeof p==="number"&&typeof r==="number"?p-r:String(p).localeCompare(String(r),"vi",{numeric:true}))*dir;});
+  const th=(k,l)=>`<th><button type="button" class="ol-sort ${sk===k?"on":""}" data-rlsort="${k}">${l}<i>${sk===k?(dir>0?"▲":"▼"):"↕"}</i></button></th>`;
+  let h=`<div class="ph"><div><span class="eb">Cửa hàng hiện hữu</span><h1>Kế hoạch relayout</h1><p>Danh sách cửa hàng relayout · duyệt layout → xếp lịch → thi công → khai trương lại</p></div>
+    <div class="right"><button class="btn" type="button" id="rlCsv">${ic("dl")}Xuất CSV</button>${S.canWrite?`<button class="btn primary" type="button" data-rledit="">${ic("plus")}Thêm cửa hàng</button>`:""}</div></div>`;
+  h+=`<div class="rl-kpis">${[["Tổng",all.length,"na"],["Đã duyệt layout",all.filter(x=>x.layoutStatus==="Đã duyệt Layout").length,"ok"],["Đang xếp lịch",cnt("Đang xếp lịch"),"hold"],["Đang thi công",cnt("Đang thi công"),"run"],["Done",cnt("Done"),"ok"],["Cancel",cnt("Cancel"),"late"]].map(([l,n,k])=>`<div class="rl-k k-${k}"><span>${l}</span><b>${n}</b></div>`).join("")}</div>`;
+  h+=`<section class="sec" style="margin-top:18px"><div class="sec-h"><div class="seg-f" role="group" aria-label="Lọc trạng thái">${F.map(z=>`<button type="button" data-rlf="${esc(z[0])}" aria-pressed="${fx[0]===z[0]}">${esc(z[1])}<span class="c">${all.filter(z[2]).length}</span></button>`).join("")}</div>
+    <div class="right"><label class="search">${ic("search")}<input class="in" id="rlQ" type="search" placeholder="Tìm cửa hàng, địa chỉ…" value="${esc(S.rlQ||"")}"></label></div></div>`;
+  if(!all.length) h+=`<div class="panel empty"><b>Chưa có cửa hàng nào trong kế hoạch relayout</b>Bấm “Thêm cửa hàng” để khai báo.</div>`;
+  else if(!list.length) h+=`<div class="panel empty"><b>Không có cửa hàng phù hợp</b>Chọn trạng thái khác hoặc xoá từ khoá tìm kiếm.</div>`;
+  else h+=`<div class="panel tbl rl-tbl"><table><thead><tr>${th("stt","STT")}${th("name","Cửa hàng")}${th("area","Diện tích")}${th("fashion","Fashion")}${th("priority","Ưu tiên")}${th("revenue","Doanh thu T8")}${th("layoutStatus","Duyệt layout")}${th("build","Xây dựng")}${th("sched","Lịch thi công")}${th("status","Trạng thái")}${th("reopen","KT lại")}<th>Ghi chú</th></tr></thead><tbody>${list.map(x=>{
+      const st=x.status||"Chưa xếp lịch",ly=x.layoutStatus||"Chưa duyệt";
+      return `<tr class="rl-row" data-rledit="${esc(x.id)}" tabindex="0"><td class="num">${esc(x.stt||"")}</td><td class="name"><b>${esc(x.name||"(chưa đặt tên)")}</b><small>${esc([x.addr,x.region].filter(Boolean).join(" · "))}</small></td>
+        <td class="num">${x.area!==""&&x.area!=null?esc(x.area):""}</td><td>${x.fashion?esc(x.fashion):""}${x.fashionStatus?`<small>${esc(x.fashionStatus)}</small>`:""}</td><td>${esc(x.priority||"")}</td><td class="num">${rlMoney(x.revenue)}</td>
+        <td>${pill(RL_LYK[ly]||"na",ly)}${x.layoutLink?`<a class="rl-link" href="${esc(x.layoutLink)}" target="_blank" rel="noopener" data-stop="1">${ic("ext")}Layout</a>`:""}</td>
+        <td>${x.build?pill(x.build==="Có"?"ok":"na",x.build==="Có"?"CÓ":"KHÔNG"):""}</td><td>${esc(rlSched(x))}</td><td>${pill(RL_STK[st]||"na",st)}</td><td>${x.reopen?fd(x.reopen):""}</td><td class="wrap">${esc(x.note||"")}</td></tr>`;}).join("")}</tbody></table></div>`;
+  return h+`</section>`;
+}
+function rlForm(id){
+  if(!S.canWrite)return;
+  const x=id?(rlRec().items[id]||{}):{status:"Chưa xếp lịch",layoutStatus:"Chưa duyệt"};
+  const bg=document.createElement("div");bg.className="mdl-bg";
+  const fld=([k,l,t,o])=>{const v=x[k]==null?"":x[k];const wide=k==="name"||k==="addr"||k==="note"||k==="layoutLink";
+    const inp=t==="sel"?`<select class="in" id="rl-${k}">${o.map(z=>`<option value="${esc(z)}" ${String(v)===z?"selected":""}>${z===""?"—":esc(z)}</option>`).join("")}</select>`
+      :t==="area"?`<textarea class="in" id="rl-${k}" rows="2">${esc(v)}</textarea>`
+      :`<input class="in" id="rl-${k}" type="${t==="number"?"text":t}" ${t==="number"?'inputmode="decimal"':""} value="${esc(t==="number"?(v===""?"":String(v)):v)}">`;
+    return `<div class="field ${wide?"wide":""}"><label for="rl-${k}">${l}${k==="name"?' <span style="color:var(--late)">*</span>':""}</label>${inp}</div>`;};
+  bg.innerHTML=`<form class="mdl rl-mdl" novalidate><h3>${id?"Cập nhật cửa hàng relayout":"Thêm cửa hàng vào kế hoạch relayout"}</h3><div class="rl-grid">${RL_F.map(fld).join("")}</div>
+    <div class="err" id="rlE"></div><div class="row">${id&&S.isAdmin?`<button class="btn danger" type="button" id="rlDel" style="margin-right:auto">${ic("trash")}Xoá khỏi kế hoạch</button>`:""}<button class="btn" type="button" id="rlNo">Huỷ</button><button class="btn primary" type="submit">${id?"Lưu":"Thêm"}</button></div></form>`;
+  document.body.appendChild(bg);
+  const close=()=>bg.remove();
+  bg.querySelector("#rlNo").onclick=close;bg.addEventListener("click",e=>{if(e.target===bg)close();});
+  setTimeout(()=>bg.querySelector(id?"#rl-status":"#rl-stt").focus(),30);
+  const del=bg.querySelector("#rlDel");if(del)del.onclick=()=>{if(confirm("Xoá cửa hàng này khỏi kế hoạch relayout?")){rlSave(id,{_del:1});close();toast("Đã xoá khỏi kế hoạch");}};
+  bg.querySelector("form").onsubmit=e=>{e.preventDefault();const p={};RL_F.forEach(([k,,t])=>{let v=bg.querySelector("#rl-"+k).value;v=t==="number"?rlNum(v):String(v).trim();p[k]=v;});
+    if(!p.name){bg.querySelector("#rlE").textContent="Nhập tên cửa hàng.";return;}
+    rlSave(id||uid("r"),p);close();toast(id?"Đã lưu":"Đã thêm vào kế hoạch relayout");};
+}
+function rlCsv(){const rows=[RL_F.map(f=>f[1])];rlItems().sort((a,b)=>String(a.stt).localeCompare(String(b.stt),"vi",{numeric:true})).forEach(x=>rows.push(RL_F.map(([k,,t])=>t==="date"&&x[k]?fdy(x[k]):x[k]??"")));
+  const csv="﻿"+rows.map(r=>r.map(v=>{v=String(v??"");return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",")).join("\r\n");download("ke-hoach-relayout-"+today()+".csv",csv,"text/csv;charset=utf-8");}
 
 /* ---------- đồng bộ task: trang gọi thẳng API wshr ---------- */
 function syncBtn(id,label){if(!S.syncEnabled||!S.canWrite)return "";return `<button class="btn" type="button" id="${id}" ${S.syncing?"disabled":""}>${ic("sync")}${S.syncing?"Đang đồng bộ…":label}</button>`;}
@@ -2489,7 +2572,7 @@ function route(){
   const h=location.hash.replace("#","");
   S.confirmDel=false;
   if(h.startsWith("cn-")){S.view="cn";S.storeId=h.slice(3);}
-  else if(["lich","cap-nhat-lich","cau-hinh"].includes(h)) S.view=h;
+  else if(["lich","cap-nhat-lich","cau-hinh","relayout"].includes(h)) S.view=h;
   else S.view="tong-quan";
   if(S.view!=="cau-hinh") S.cfgDraft=null;
   render();window.scrollTo(0,0);playIntro();
