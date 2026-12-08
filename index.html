@@ -1064,6 +1064,15 @@ body.locked #app,body.locked .shell{visibility:hidden}
 .rl-k.k-ok{border-top-color:var(--ok)}.rl-k.k-run{border-top-color:var(--run)}.rl-k.k-hold{border-top-color:var(--hold)}.rl-k.k-late{border-top-color:var(--late)}
 .rl-tbl table{min-width:1250px}.rl-tbl td{vertical-align:middle;font-size:13px}.rl-tbl td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
 .rl-tbl td.name{min-width:240px;max-width:320px;white-space:normal}.rl-tbl td.name b{font-weight:650}.rl-tbl td.num{text-align:right;white-space:nowrap}.rl-tbl td.wrap{white-space:normal;min-width:180px}
+.rl-sheet{background:#fff;border:1px solid #CBD5D1;border-radius:6px;overflow:auto}
+.rl-sheet table{width:100%;min-width:960px;border-collapse:collapse;table-layout:fixed}
+.rl-sheet th{background:#1E7145;color:#fff;font-weight:700;text-transform:uppercase;font-size:13px;letter-spacing:.02em;padding:0;border:1px solid #17603A;position:sticky;top:0;z-index:1}
+.rl-sheet th .ol-sort{width:100%;white-space:nowrap;justify-content:center;color:#fff;padding:9px 8px;font:inherit;text-transform:inherit;background:none}
+.rl-sheet th .ol-sort i{color:rgba(255,255,255,.65)}.rl-sheet th .ol-sort.on i{color:#fff}
+.rl-sheet td{white-space:normal;overflow-wrap:anywhere;border:1px solid #DDE3E0;padding:7px 10px;font-size:13px;vertical-align:top;color:var(--ink)}
+.rl-sheet td.c{text-align:center;white-space:nowrap}.rl-sheet td.wrap{white-space:pre-wrap;word-break:break-word}
+.rl-sheet td b{font-weight:650}.rl-sheet td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.rl-sheet tbody tr:nth-child(even) td{background:#FAFCFB}
 .rl-row{cursor:pointer}.rl-row:hover td{background:#F8FAFB}
 .rl-link{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font-size:12px;font-weight:600}.rl-link svg.i{width:12px;height:12px}
 .pill.hold{background:var(--hold-soft);color:var(--hold)}
@@ -2239,6 +2248,7 @@ const RL_STATUS=["Chưa xếp lịch","Đang xếp lịch","Đang thi công","Do
 const RL_STK={"Chưa xếp lịch":"na","Đang xếp lịch":"hold","Đang thi công":"run","Done":"ok","Cancel":"late"};
 const RL_LYK={"Chưa duyệt":"na","Đang duyệt":"soon","Đã duyệt Layout":"ok","Cancel":"late"};
 const RL_F=[["stt","Mã / STT","text"],["name","Cửa hàng","text"],["addr","Địa chỉ","text"],["region","Khu vực / Tỉnh","text"],["area","Diện tích sàn (m2)","number"],
+  ["biz","Loại hình kinh doanh","text"],["current","Hiện trạng","area"],["reno","Nội dung cải tạo","area"],
   ["fashion","CN Fashion","sel",["","Có","Không"]],["fashionStatus","Tình trạng hoạt động Fashion","text"],["priority","Thứ tự ưu tiên","text"],
   ["layoutStatus","Tiến độ duyệt layout","sel",RL_LAYOUT],["layoutLink","Link layout","text"],["build","Xây dựng","sel",["","Có","Không"]],
   ["schedFrom","Lịch thi công — từ ngày","date"],["schedTo","Lịch thi công — đến ngày","date"],["status","Trạng thái relayout","sel",RL_STATUS],["reopen","Ngày khai trương lại","date"],["note","Ghi chú","area"]];
@@ -2248,6 +2258,7 @@ function rlEnsure(){if(!rlRec())commit({t:"create",store:{id:RL_ID,name:"⚙ K�
 function rlSave(id,patch){if(!S.canWrite)return;rlEnsure();commit({t:"patch",id:RL_ID,patch:{items:{[id]:{...patch,updatedAt:now()}}}});}
 function rlNum(v){if(v===""||v==null)return "";if(typeof v==="number")return v;let t=String(v).replace(/[^\d.,-]/g,"");if(t.includes(","))t=t.replace(/\./g,"").replace(",",".");else if(/^-?\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");const n=Number(t);return t===""||isNaN(n)?"":n;}
 function rlMoney(v){return v===""||v==null?"":Number(v).toLocaleString("vi-VN");}
+function rlBiz(x){return x.biz||(x.fashion==="Có"?"Shop + Fashion":"Shop");}
 function rlSched(x){if(!x.schedFrom&&!x.schedTo)return "";const a=x.schedFrom?fd(x.schedFrom):"?",b=x.schedTo?fd(x.schedTo):"";return b&&b!==a?a+" – "+b:a;}
 function viewRelayout(){
   const all=rlItems(),q=(S.rlQ||"").trim().toLowerCase(),f=S.rlF||"all";
@@ -2255,8 +2266,8 @@ function viewRelayout(){
   const F=[["all","Tất cả",()=>true],...RL_STATUS.map(k=>[k,k,x=>(x.status||"Chưa xếp lịch")===k])];
   const fx=F.find(z=>z[0]===f)||F[0];
   const [sk,dir]=S.rlSort||["stt",1];
-  const val=x=>sk==="stt"||sk==="area"||sk==="revenue"?(rlNum(x[sk])===""?Infinity*dir:rlNum(x[sk])):sk==="sched"?(x.schedFrom||"9999"):String(x[sk]||"");
-  const list=all.filter(fx[2]).filter(x=>!q||[x.stt,x.name,x.addr,x.region,x.note].join(" ").toLowerCase().includes(q))
+  const val=x=>sk==="stt"||sk==="area"||sk==="revenue"?(rlNum(x[sk])===""?Infinity*dir:rlNum(x[sk])):sk==="sched"?(x.schedFrom||"9999"):sk==="biz"?rlBiz(x):String(x[sk]||"");
+  const list=all.filter(fx[2]).filter(x=>!q||[x.stt,x.name,x.addr,x.region,x.note,x.current,x.reno,rlBiz(x)].join(" ").toLowerCase().includes(q))
     .sort((a,b)=>{const p=val(a),r=val(b);return (typeof p==="number"&&typeof r==="number"?p-r:String(p).localeCompare(String(r),"vi",{numeric:true}))*dir;});
   const th=(k,l)=>`<th><button type="button" class="ol-sort ${sk===k?"on":""}" data-rlsort="${k}">${l}<i>${sk===k?(dir>0?"▲":"▼"):"↕"}</i></button></th>`;
   let h=`<div class="ph"><div><span class="eb">Cửa hàng hiện hữu</span><h1>Kế hoạch relayout</h1><p>Danh sách cửa hàng relayout · duyệt layout → xếp lịch → thi công → khai trương lại</p></div>
@@ -2266,17 +2277,14 @@ function viewRelayout(){
     <div class="right"><label class="search">${ic("search")}<input class="in" id="rlQ" type="search" placeholder="Tìm cửa hàng, địa chỉ…" value="${esc(S.rlQ||"")}"></label></div></div>`;
   if(!all.length) h+=`<div class="panel empty"><b>Chưa có cửa hàng nào trong kế hoạch relayout</b>Bấm “Thêm cửa hàng” để khai báo.</div>`;
   else if(!list.length) h+=`<div class="panel empty"><b>Không có cửa hàng phù hợp</b>Chọn trạng thái khác hoặc xoá từ khoá tìm kiếm.</div>`;
-  else h+=`<div class="panel tbl rl-tbl"><table><thead><tr>${th("stt","STT")}${th("name","Cửa hàng")}${th("area","Diện tích")}${th("fashion","Fashion")}${th("priority","Ưu tiên")}${th("layoutStatus","Duyệt layout")}${th("build","Xây dựng")}${th("sched","Lịch thi công")}${th("status","Trạng thái")}${th("reopen","KT lại")}<th>Ghi chú</th></tr></thead><tbody>${list.map(x=>{
-      const st=x.status||"Chưa xếp lịch",ly=x.layoutStatus||"Chưa duyệt";
-      return `<tr class="rl-row" data-rledit="${esc(x.id)}" tabindex="0"><td class="num">${esc(x.stt||"")}</td><td class="name"><b>${esc(x.name||"(chưa đặt tên)")}</b><small>${esc([x.addr,x.region].filter(Boolean).join(" · "))}</small></td>
-        <td class="num">${x.area!==""&&x.area!=null?esc(x.area):""}</td><td>${x.fashion?esc(x.fashion):""}${x.fashionStatus?`<small>${esc(x.fashionStatus)}</small>`:""}</td><td>${esc(x.priority||"")}</td>
-        <td>${pill(RL_LYK[ly]||"na",ly)}${x.layoutLink?`<a class="rl-link" href="${esc(x.layoutLink)}" target="_blank" rel="noopener" data-stop="1">${ic("ext")}Layout</a>`:""}</td>
-        <td>${x.build?pill(x.build==="Có"?"ok":"na",x.build==="Có"?"CÓ":"KHÔNG"):""}</td><td>${esc(rlSched(x))}</td><td>${pill(RL_STK[st]||"na",st)}</td><td>${x.reopen?fd(x.reopen):""}</td><td class="wrap">${esc(x.note||"")}</td></tr>`;}).join("")}</tbody></table></div>`;
+  else h+=`<div class="rl-sheet"><table><colgroup><col style="width:70px"><col style="width:28%"><col style="width:112px"><col style="width:200px"><col><col></colgroup><thead><tr>${th("stt","STT")}${th("name","Tên chi nhánh")}${th("area","Diện tích")}${th("biz","Loại hình kinh doanh")}${th("current","Hiện trạng")}${th("reno","Nội dung cải tạo")}</tr></thead><tbody>${list.map(x=>{
+      return `<tr class="rl-row" data-rledit="${esc(x.id)}" tabindex="0"><td class="c">${esc(x.stt||"")}</td><td><b>${esc(x.name||"(chưa đặt tên)")}</b>${x.addr?`<small>${esc(x.addr)}</small>`:""}</td>
+        <td class="c">${x.area!==""&&x.area!=null?esc(x.area)+" m²":""}</td><td class="c">${esc(rlBiz(x))}</td><td class="wrap">${esc(x.current||"")}</td><td class="wrap">${esc(x.reno||"")}</td></tr>`;}).join("")}</tbody></table></div>`;
   return h+`</section>`;
 }
 function rlForm(id){
   if(!S.canWrite)return;
-  const x=id?(rlRec().items[id]||{}):{status:"Chưa xếp lịch",layoutStatus:"Chưa duyệt"};
+  const x={...(id?(rlRec().items[id]||{}):{status:"Chưa xếp lịch",layoutStatus:"Chưa duyệt"})};if(!x.biz)x.biz=rlBiz(x);
   const bg=document.createElement("div");bg.className="mdl-bg";
   const fld=([k,l,t,o])=>{const v=x[k]==null?"":x[k];const wide=k==="name"||k==="addr"||k==="note"||k==="layoutLink";
     const inp=t==="sel"?`<select class="in" id="rl-${k}">${o.map(z=>`<option value="${esc(z)}" ${String(v)===z?"selected":""}>${z===""?"—":esc(z)}</option>`).join("")}</select>`
