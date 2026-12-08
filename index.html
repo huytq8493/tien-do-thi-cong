@@ -2272,21 +2272,21 @@ function rlAt(a){return a?fdy(a.slice(0,10))+(a.length>15?" "+a.slice(11,16):"")
 function rlSched(x){if(!x.schedFrom&&!x.schedTo)return "";const a=x.schedFrom?fd(x.schedFrom):"?",b=x.schedTo?fd(x.schedTo):"";return b&&b!==a?a+" – "+b:a;}
 function viewRelayout(){
   const all=rlItems(),q=(S.rlQ||"").trim().toLowerCase(),f=S.rlF||"all";
-  const cnt=k=>all.filter(x=>(x.status||"Chưa xếp lịch")===k).length;
-  const F=[["all","Tất cả",()=>true],...RL_STATUS.map(k=>[k,k,x=>(x.status||"Chưa xếp lịch")===k])];
+  const hasR=x=>!!String(x.reno||"").trim(),hasC=x=>rlHist(x).length>0,wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
+  const F=[["all","Tất cả",()=>true],["reno1","Đã có ND cải tạo",hasR],["reno0","Chưa có ND cải tạo",x=>!hasR(x)],["cur0","Chưa có hiện trạng",x=>!hasC(x)]];
   const fx=F.find(z=>z[0]===f)||F[0];
   const [sk,dir]=S.rlSort||["stt",1];
   const val=x=>sk==="stt"||sk==="area"||sk==="revenue"?(rlNum(x[sk])===""?Infinity*dir:rlNum(x[sk])):sk==="sched"?(x.schedFrom||"9999"):sk==="biz"?rlBiz(x):String(x[sk]||"");
   const list=all.filter(fx[2]).filter(x=>!q||[x.stt,x.name,x.addr,x.region,x.note,x.current,x.reno,rlBiz(x)].join(" ").toLowerCase().includes(q))
     .sort((a,b)=>{const p=val(a),r=val(b);return (typeof p==="number"&&typeof r==="number"?p-r:String(p).localeCompare(String(r),"vi",{numeric:true}))*dir;});
   const th=(k,l)=>`<th><button type="button" class="ol-sort ${sk===k?"on":""}" data-rlsort="${k}">${l}<i>${sk===k?(dir>0?"▲":"▼"):"↕"}</i></button></th>`;
-  let h=`<div class="ph"><div><span class="eb">Cửa hàng hiện hữu</span><h1>Kế hoạch relayout</h1><p>Danh sách cửa hàng relayout · duyệt layout → xếp lịch → thi công → khai trương lại</p></div>
+  let h=`<div class="ph"><div><span class="eb">Cửa hàng hiện hữu</span><h1>Kế hoạch relayout</h1><p>Danh sách cửa hàng relayout · hiện trạng và nội dung cải tạo</p></div>
     <div class="right"><button class="btn" type="button" id="rlCsv">${ic("dl")}Xuất CSV</button>${S.canWrite?`<button class="btn primary" type="button" data-rledit="">${ic("plus")}Thêm cửa hàng</button>`:""}</div></div>`;
-  h+=`<div class="rl-kpis">${[["Tổng",all.length,"na"],["Đã duyệt layout",all.filter(x=>x.layoutStatus==="Đã duyệt Layout").length,"ok"],["Đang xếp lịch",cnt("Đang xếp lịch"),"hold"],["Đang thi công",cnt("Đang thi công"),"run"],["Done",cnt("Done"),"ok"],["Cancel",cnt("Cancel"),"late"]].map(([l,n,k])=>`<div class="rl-k k-${k}"><span>${l}</span><b>${n}</b></div>`).join("")}</div>`;
-  h+=`<section class="sec" style="margin-top:18px"><div class="sec-h"><div class="seg-f" role="group" aria-label="Lọc trạng thái">${F.map(z=>`<button type="button" data-rlf="${esc(z[0])}" aria-pressed="${fx[0]===z[0]}">${esc(z[1])}<span class="c">${all.filter(z[2]).length}</span></button>`).join("")}</div>
+  h+=`<div class="rl-kpis">${[["Tổng cửa hàng",all.length,"na"],["Tổng diện tích (m²)",all.reduce((a,x)=>a+(Number(rlNum(x.area))||0),0).toLocaleString("vi-VN"),"run"],["Đã có ND cải tạo",all.filter(hasR).length,"ok"],["Chưa có ND cải tạo",all.filter(x=>!hasR(x)).length,"late"],["Đã có hiện trạng",all.filter(hasC).length,"ok"],["HT cập nhật 7 ngày qua",all.filter(x=>{const h=rlHist(x)[0];return h&&h.at&&h.at.slice(0,10)>=wk;}).length,"hold"]].map(([l,n,k])=>`<div class="rl-k k-${k}"><span>${l}</span><b>${n}</b></div>`).join("")}</div>`;
+  h+=`<section class="sec" style="margin-top:18px"><div class="sec-h"><div class="seg-f" role="group" aria-label="Lọc cửa hàng">${F.map(z=>`<button type="button" data-rlf="${esc(z[0])}" aria-pressed="${fx[0]===z[0]}">${esc(z[1])}<span class="c">${all.filter(z[2]).length}</span></button>`).join("")}</div>
     <div class="right"><label class="search">${ic("search")}<input class="in" id="rlQ" type="search" placeholder="Tìm cửa hàng, địa chỉ…" value="${esc(S.rlQ||"")}"></label></div></div>`;
   if(!all.length) h+=`<div class="panel empty"><b>Chưa có cửa hàng nào trong kế hoạch relayout</b>Bấm “Thêm cửa hàng” để khai báo.</div>`;
-  else if(!list.length) h+=`<div class="panel empty"><b>Không có cửa hàng phù hợp</b>Chọn trạng thái khác hoặc xoá từ khoá tìm kiếm.</div>`;
+  else if(!list.length) h+=`<div class="panel empty"><b>Không có cửa hàng phù hợp</b>Chọn bộ lọc khác hoặc xoá từ khoá tìm kiếm.</div>`;
   else h+=`<div class="rl-sheet"><table><colgroup><col style="width:70px"><col style="width:28%"><col style="width:112px"><col style="width:200px"><col><col></colgroup><thead><tr>${th("stt","STT")}${th("name","Tên chi nhánh")}${th("area","Diện tích")}${th("biz","Loại hình kinh doanh")}${th("reno","Nội dung cải tạo")}${th("current","Hiện trạng")}</tr></thead><tbody>${list.map(x=>{
       return `<tr class="rl-row" data-rledit="${esc(x.id)}" tabindex="0"><td class="c">${esc(x.stt||"")}</td><td><b>${esc(x.name||"(chưa đặt tên)")}</b>${x.addr?`<small>${esc(x.addr)}</small>`:""}</td>
         <td class="c">${x.area!==""&&x.area!=null?esc(x.area)+" m²":""}</td><td class="c">${esc(rlBiz(x))}</td><td class="wrap">${esc(x.reno||"")}</td><td class="wrap">${(()=>{const hs=rlHist(x);return hs.length?`${esc(hs[0].text)}<small>${hs[0].at?"Cập nhật "+rlAt(hs[0].at):""}${hs.length>1?(hs[0].at?" · ":"")+hs.length+" lần cập nhật":""}</small>`:"";})()}</td></tr>`;}).join("")}</tbody></table></div>`;
