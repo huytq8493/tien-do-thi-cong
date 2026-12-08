@@ -2251,8 +2251,8 @@ function exportCsv(){
 /* ---------- KẾ HOẠCH RELAYOUT (lưu trong bản ghi đặc biệt "__rl") ---------- */
 const RL_ID="__rl";
 const RL_LAYOUT=["Chưa duyệt","Đang duyệt","Đã duyệt Layout","Cancel"];
-const RL_STATUS=["Chưa xếp lịch","Đang xếp lịch","Đang thi công","Done","Cancel"];
-const RL_STK={"Chưa xếp lịch":"na","Đang xếp lịch":"hold","Đang thi công":"run","Done":"ok","Cancel":"late"};
+const RL_STATUS=["Tạm ngưng","Chờ duyệt","Đã duyệt"];
+const RL_STK={"Tạm ngưng":"late","Chờ duyệt":"hold","Đã duyệt":"ok"};
 const RL_LYK={"Chưa duyệt":"na","Đang duyệt":"soon","Đã duyệt Layout":"ok","Cancel":"late"};
 const RL_F=[["stt","STT","text"],["name","Tên chi nhánh","text"],["addr","Địa chỉ","text"],["region","Khu vực / Tỉnh","text"],["area","Diện tích sàn (m2)","number"],
   ["biz","Loại hình kinh doanh","text"],["batch","Đợt","sel",["","Đợt 1","Đợt 2","Đợt 3","Đợt 4","Đợt 5"]],["expand","Thi công mở rộng","sel",["","Có","Không"]],["reno","Nội dung cải tạo","area"],["current","Hiện trạng","area"],
@@ -2289,12 +2289,12 @@ function viewRelayout(){
   else if(!list.length) h+=`<div class="panel empty"><b>Không có cửa hàng phù hợp</b>Chọn bộ lọc khác hoặc xoá từ khoá tìm kiếm.</div>`;
   else h+=`<div class="rl-sheet"><table><colgroup><col style="width:52px"><col style="width:19%"><col style="width:84px"><col style="width:118px"><col style="width:68px"><col><col><col style="width:96px"><col style="width:132px"></colgroup><thead><tr>${th("stt","STT")}${th("name","Tên chi nhánh")}${th("area","Diện tích")}${th("biz","Loại hình kinh doanh")}${th("batch","Đợt")}${th("reno","Nội dung cải tạo")}${th("current","Hiện trạng")}${th("expand","Thi công mở rộng")}${th("status","Trạng thái")}</tr></thead><tbody>${list.map(x=>{
       return `<tr class="rl-row" data-rledit="${esc(x.id)}" tabindex="0"><td class="c">${esc(x.stt||"")}</td><td><b>${esc(x.name||"(chưa đặt tên)")}</b>${x.addr?`<small>${esc(x.addr)}</small>`:""}</td>
-        <td class="c">${x.area!==""&&x.area!=null?esc(x.area)+" m²":""}</td><td class="c">${esc(rlBiz(x))}</td><td class="c">${esc(x.batch||"")}</td><td class="wrap">${esc(x.reno||"")}</td><td class="wrap">${(()=>{const hs=rlHist(x);return hs.length?`${esc(hs[0].text)}<small>${hs[0].at?"Cập nhật "+rlAt(hs[0].at):""}${hs.length>1?(hs[0].at?" · ":"")+hs.length+" lần cập nhật":""}</small>`:"";})()}</td><td class="c">${x.expand?pill(x.expand==="Có"?"ok":"na",x.expand):""}</td><td class="c">${(()=>{const st=x.status||"Chưa xếp lịch";return pill(RL_STK[st]||"na",st);})()}</td></tr>`;}).join("")}</tbody></table></div>`;
+        <td class="c">${x.area!==""&&x.area!=null?esc(x.area)+" m²":""}</td><td class="c">${esc(rlBiz(x))}</td><td class="c">${esc(x.batch||"")}</td><td class="wrap">${esc(x.reno||"")}</td><td class="wrap">${(()=>{const hs=rlHist(x);return hs.length?`${esc(hs[0].text)}<small>${hs[0].at?"Cập nhật "+rlAt(hs[0].at):""}${hs.length>1?(hs[0].at?" · ":"")+hs.length+" lần cập nhật":""}</small>`:"";})()}</td><td class="c">${x.expand?pill(x.expand==="Có"?"ok":"na",x.expand):""}</td><td class="c">${(()=>{const st=x.status||"Chờ duyệt";return pill(RL_STK[st]||"na",st);})()}</td></tr>`;}).join("")}</tbody></table></div>`;
   return h+`</section>`;
 }
 function rlForm(id){
   if(!S.canWrite)return;
-  const x={...(id?(rlRec().items[id]||{}):{status:"Chưa xếp lịch",layoutStatus:"Chưa duyệt"})};if(!x.biz)x.biz=rlBiz(x);
+  const x={...(id?(rlRec().items[id]||{}):{status:"Chờ duyệt",layoutStatus:"Chưa duyệt"})};if(!x.biz)x.biz=rlBiz(x);
   const bg=document.createElement("div");bg.className="mdl-bg";
   const fld=([k,l,t,o])=>{const v=x[k]==null?"":x[k];const wide=k==="name"||k==="addr"||k==="note"||k==="layoutLink"||k==="current"||k==="reno";
     if(k==="current"){const hs=rlHist(x);return `<div class="field wide"><label for="rl-current">Hiện trạng <small class="rl-sub">— sửa nội dung rồi Lưu sẽ ghi thành bản cập nhật mới</small></label><textarea class="in" id="rl-current" rows="3" placeholder="Nhập hiện trạng mới nhất…">${esc(hs[0]?hs[0].text:"")}</textarea>${hs.length?`<details class="rl-hist" ${hs.length>1?"open":""}><summary>Lịch sử hiện trạng (${hs.length})</summary><ol>${hs.map((e,i)=>`<li${i===0?' class="cur"':""}><time>${esc(rlAt(e.at))}${i===0?" · mới nhất":""}</time><p>${esc(e.text)}</p></li>`).join("")}</ol></details>`:""}</div>`;}
