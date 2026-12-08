@@ -1065,9 +1065,9 @@ body.locked #app,body.locked .shell{visibility:hidden}
 .rl-tbl table{min-width:1250px}.rl-tbl td{vertical-align:middle;font-size:13px}.rl-tbl td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
 .rl-tbl td.name{min-width:240px;max-width:320px;white-space:normal}.rl-tbl td.name b{font-weight:650}.rl-tbl td.num{text-align:right;white-space:nowrap}.rl-tbl td.wrap{white-space:normal;min-width:180px}
 .rl-sheet{background:#fff;border:1px solid #CBD5D1;border-radius:6px;overflow:auto}
-.rl-sheet table{width:100%;min-width:960px;border-collapse:collapse;table-layout:fixed}
-.rl-sheet th{background:#1E7145;color:#fff;font-weight:700;text-transform:uppercase;font-size:13px;letter-spacing:.02em;padding:0;border:1px solid #17603A;position:sticky;top:0;z-index:1}
-.rl-sheet th .ol-sort{width:100%;white-space:nowrap;justify-content:center;color:#fff;padding:9px 8px;font:inherit;text-transform:inherit;background:none}
+.rl-sheet table{width:100%;min-width:1000px;border-collapse:collapse;table-layout:fixed}
+.rl-sheet th{background:#1E7145;color:#fff;font-weight:700;text-transform:uppercase;font-size:12.5px;letter-spacing:.02em;padding:0;border:1px solid #17603A;position:sticky;top:0;z-index:1}
+.rl-sheet th .ol-sort{width:100%;white-space:normal;line-height:1.25;justify-content:center;color:#fff;padding:9px 8px;font:inherit;text-transform:inherit;background:none}
 .rl-sheet th .ol-sort i{color:rgba(255,255,255,.65)}.rl-sheet th .ol-sort.on i{color:#fff}
 .rl-sheet td{white-space:normal;overflow-wrap:anywhere;border:1px solid #DDE3E0;padding:7px 10px;font-size:13px;vertical-align:top;color:var(--ink)}
 .rl-sheet td.c{text-align:center;white-space:nowrap}.rl-sheet td.wrap{white-space:pre-wrap;word-break:break-word}
@@ -2255,11 +2255,11 @@ const RL_STATUS=["Chưa xếp lịch","Đang xếp lịch","Đang thi công","Do
 const RL_STK={"Chưa xếp lịch":"na","Đang xếp lịch":"hold","Đang thi công":"run","Done":"ok","Cancel":"late"};
 const RL_LYK={"Chưa duyệt":"na","Đang duyệt":"soon","Đã duyệt Layout":"ok","Cancel":"late"};
 const RL_F=[["stt","STT","text"],["name","Tên chi nhánh","text"],["addr","Địa chỉ","text"],["region","Khu vực / Tỉnh","text"],["area","Diện tích sàn (m2)","number"],
-  ["biz","Loại hình kinh doanh","text"],["reno","Nội dung cải tạo","area"],["current","Hiện trạng","area"],
+  ["biz","Loại hình kinh doanh","text"],["batch","Đợt","sel",["","Đợt 1","Đợt 2","Đợt 3","Đợt 4","Đợt 5"]],["expand","Thi công mở rộng","sel",["","Có","Không"]],["reno","Nội dung cải tạo","area"],["current","Hiện trạng","area"],
   ["fashion","CN Fashion","sel",["","Có","Không"]],["fashionStatus","Tình trạng hoạt động Fashion","text"],["priority","Thứ tự ưu tiên","text"],
   ["layoutStatus","Tiến độ duyệt layout","sel",RL_LAYOUT],["layoutLink","Link layout","text"],["build","Xây dựng","sel",["","Có","Không"]],
-  ["schedFrom","Lịch thi công — từ ngày","date"],["schedTo","Lịch thi công — đến ngày","date"],["status","Trạng thái relayout","sel",RL_STATUS],["reopen","Ngày khai trương lại","date"],["note","Ghi chú","area"]];
-const RL_FORM=["name","addr","stt","area","biz","reno","current"];
+  ["schedFrom","Lịch thi công — từ ngày","date"],["schedTo","Lịch thi công — đến ngày","date"],["status","Trạng thái","sel",RL_STATUS],["reopen","Ngày khai trương lại","date"],["note","Ghi chú","area"]];
+const RL_FORM=["name","addr","stt","area","biz","batch","expand","status","reno","current"];
 function rlRec(){return DATA.stores[RL_ID];}
 function rlItems(){const r=rlRec();return r&&r.items?Object.entries(r.items).filter(([,x])=>x&&!x._del).map(([id,x])=>({id,...x})):[];}
 function rlEnsure(){if(!rlRec())commit({t:"create",store:{id:RL_ID,name:"⚙ Kế hoạch relayout (dữ liệu hệ thống — không xoá)",kind:"relayout",items:{}}},true);}
@@ -2287,9 +2287,9 @@ function viewRelayout(){
     <div class="right"><label class="search">${ic("search")}<input class="in" id="rlQ" type="search" placeholder="Tìm cửa hàng, địa chỉ…" value="${esc(S.rlQ||"")}"></label></div></div>`;
   if(!all.length) h+=`<div class="panel empty"><b>Chưa có cửa hàng nào trong kế hoạch relayout</b>Bấm “Thêm cửa hàng” để khai báo.</div>`;
   else if(!list.length) h+=`<div class="panel empty"><b>Không có cửa hàng phù hợp</b>Chọn bộ lọc khác hoặc xoá từ khoá tìm kiếm.</div>`;
-  else h+=`<div class="rl-sheet"><table><colgroup><col style="width:70px"><col style="width:28%"><col style="width:112px"><col style="width:200px"><col><col></colgroup><thead><tr>${th("stt","STT")}${th("name","Tên chi nhánh")}${th("area","Diện tích")}${th("biz","Loại hình kinh doanh")}${th("reno","Nội dung cải tạo")}${th("current","Hiện trạng")}</tr></thead><tbody>${list.map(x=>{
+  else h+=`<div class="rl-sheet"><table><colgroup><col style="width:52px"><col style="width:19%"><col style="width:84px"><col style="width:118px"><col style="width:68px"><col><col><col style="width:96px"><col style="width:132px"></colgroup><thead><tr>${th("stt","STT")}${th("name","Tên chi nhánh")}${th("area","Diện tích")}${th("biz","Loại hình kinh doanh")}${th("batch","Đợt")}${th("reno","Nội dung cải tạo")}${th("current","Hiện trạng")}${th("expand","Thi công mở rộng")}${th("status","Trạng thái")}</tr></thead><tbody>${list.map(x=>{
       return `<tr class="rl-row" data-rledit="${esc(x.id)}" tabindex="0"><td class="c">${esc(x.stt||"")}</td><td><b>${esc(x.name||"(chưa đặt tên)")}</b>${x.addr?`<small>${esc(x.addr)}</small>`:""}</td>
-        <td class="c">${x.area!==""&&x.area!=null?esc(x.area)+" m²":""}</td><td class="c">${esc(rlBiz(x))}</td><td class="wrap">${esc(x.reno||"")}</td><td class="wrap">${(()=>{const hs=rlHist(x);return hs.length?`${esc(hs[0].text)}<small>${hs[0].at?"Cập nhật "+rlAt(hs[0].at):""}${hs.length>1?(hs[0].at?" · ":"")+hs.length+" lần cập nhật":""}</small>`:"";})()}</td></tr>`;}).join("")}</tbody></table></div>`;
+        <td class="c">${x.area!==""&&x.area!=null?esc(x.area)+" m²":""}</td><td class="c">${esc(rlBiz(x))}</td><td class="c">${esc(x.batch||"")}</td><td class="wrap">${esc(x.reno||"")}</td><td class="wrap">${(()=>{const hs=rlHist(x);return hs.length?`${esc(hs[0].text)}<small>${hs[0].at?"Cập nhật "+rlAt(hs[0].at):""}${hs.length>1?(hs[0].at?" · ":"")+hs.length+" lần cập nhật":""}</small>`:"";})()}</td><td class="c">${x.expand?pill(x.expand==="Có"?"ok":"na",x.expand):""}</td><td class="c">${(()=>{const st=x.status||"Chưa xếp lịch";return pill(RL_STK[st]||"na",st);})()}</td></tr>`;}).join("")}</tbody></table></div>`;
   return h+`</section>`;
 }
 function rlForm(id){
