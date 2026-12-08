@@ -1060,6 +1060,7 @@ body.locked #app,body.locked .shell{visibility:hidden}
 .ol-sort{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit}.ol-sort i{font-style:normal;font-size:10px;opacity:.45}.ol-sort:hover{color:var(--ink)}.ol-sort.on{color:var(--accent)}.ol-sort.on i{opacity:1}
 .rl-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .rl-k{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:2px;border-top:3px solid var(--na)}
+.rl-kpis.rl-k3{grid-template-columns:repeat(3,minmax(0,1fr))}.rl-k small{font-size:11.5px;color:var(--muted)}
 .rl-k span{font-size:12.5px;color:var(--muted);font-weight:600}.rl-k b{font-size:26px;font-weight:700;letter-spacing:-.02em}
 .rl-k.k-ok{border-top-color:var(--ok)}.rl-k.k-run{border-top-color:var(--run)}.rl-k.k-hold{border-top-color:var(--hold)}.rl-k.k-late{border-top-color:var(--late)}
 .rl-tbl table{min-width:1250px}.rl-tbl td{vertical-align:middle;font-size:13px}.rl-tbl td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
@@ -2282,7 +2283,8 @@ function viewRelayout(){
   const th=(k,l)=>`<th><button type="button" class="ol-sort ${sk===k?"on":""}" data-rlsort="${k}">${l}<i>${sk===k?(dir>0?"▲":"▼"):"↕"}</i></button></th>`;
   let h=`<div class="ph"><div><span class="eb">Cửa hàng hiện hữu</span><h1>Kế hoạch relayout</h1><p>Danh sách cửa hàng relayout · hiện trạng và nội dung cải tạo</p></div>
     <div class="right"><button class="btn" type="button" id="rlCsv">${ic("dl")}Xuất CSV</button>${S.canWrite?`<button class="btn primary" type="button" data-rledit="">${ic("plus")}Thêm cửa hàng</button>`:""}</div></div>`;
-  h+=`<div class="rl-kpis">${[["Tổng cửa hàng",all.length,"na"],["Tổng diện tích (m²)",all.reduce((a,x)=>a+(Number(rlNum(x.area))||0),0).toLocaleString("vi-VN"),"run"],["Đã có ND cải tạo",all.filter(hasR).length,"ok"],["Chưa có ND cải tạo",all.filter(x=>!hasR(x)).length,"late"],["Đã có hiện trạng",all.filter(hasC).length,"ok"],["HT cập nhật 7 ngày qua",all.filter(x=>{const h=rlHist(x)[0];return h&&h.at&&h.at.slice(0,10)>=wk;}).length,"hold"]].map(([l,n,k])=>`<div class="rl-k k-${k}"><span>${l}</span><b>${n}</b></div>`).join("")}</div>`;
+  {const yes=all.filter(x=>x.expand==="Có").length,no=all.filter(x=>x.expand==="Không").length,un=all.length-yes-no;
+  h+=`<div class="rl-kpis rl-k3">${[["Tổng cửa hàng",all.length,"na",un?un+" căn chưa chọn thi công mở rộng":""],["Cần thi công mở rộng",yes,"run",""],["Không cần thi công mở rộng",no,"ok",""]].map(([l,n,k,sub])=>`<div class="rl-k k-${k}"><span>${l}</span><b>${n}</b>${sub?`<small>${sub}</small>`:""}</div>`).join("")}</div>`;}
   h+=`<section class="sec" style="margin-top:18px"><div class="sec-h"><div class="seg-f" role="group" aria-label="Lọc cửa hàng">${F.map(z=>`<button type="button" data-rlf="${esc(z[0])}" aria-pressed="${fx[0]===z[0]}">${esc(z[1])}<span class="c">${all.filter(z[2]).length}</span></button>`).join("")}</div>
     <div class="right"><label class="search">${ic("search")}<input class="in" id="rlQ" type="search" placeholder="Tìm cửa hàng, địa chỉ…" value="${esc(S.rlQ||"")}"></label></div></div>`;
   if(!all.length) h+=`<div class="panel empty"><b>Chưa có cửa hàng nào trong kế hoạch relayout</b>Bấm “Thêm cửa hàng” để khai báo.</div>`;
