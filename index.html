@@ -1083,8 +1083,9 @@ body.locked #app,body.locked .shell{visibility:hidden}
 .rl-mdl{width:min(760px,100%)!important;max-height:calc(100vh - 32px);overflow:auto}
 .rl-hd{position:sticky;top:-20px;z-index:2;margin:-20px -20px 0;padding:16px 16px 10px 20px;background:var(--surface);display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}.rl-hd h3{margin:0}
 .mdl-x{width:34px;height:34px;flex:none;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink-2)}.mdl-x:hover{background:#F2F4F7;color:var(--ink)}.mdl-x svg.i{width:16px;height:16px}
+.rl-grid.rl-g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .rl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.rl-grid .field{display:flex;flex-direction:column;gap:4px}.rl-grid .field.wide{grid-column:1/-1}.rl-grid label{font-size:12.5px;font-weight:600;color:var(--ink-2)}
-@media (max-width:900px){.rl-kpis{grid-template-columns:repeat(3,1fr)}.rl-grid{grid-template-columns:1fr}}
+@media (max-width:900px){.rl-kpis{grid-template-columns:repeat(3,1fr)}.rl-grid,.rl-grid.rl-g3{grid-template-columns:1fr}}
 /* ===== end executive */
 
 </style>
@@ -2253,11 +2254,12 @@ const RL_LAYOUT=["Chưa duyệt","Đang duyệt","Đã duyệt Layout","Cancel"]
 const RL_STATUS=["Chưa xếp lịch","Đang xếp lịch","Đang thi công","Done","Cancel"];
 const RL_STK={"Chưa xếp lịch":"na","Đang xếp lịch":"hold","Đang thi công":"run","Done":"ok","Cancel":"late"};
 const RL_LYK={"Chưa duyệt":"na","Đang duyệt":"soon","Đã duyệt Layout":"ok","Cancel":"late"};
-const RL_F=[["stt","Mã / STT","text"],["name","Cửa hàng","text"],["addr","Địa chỉ","text"],["region","Khu vực / Tỉnh","text"],["area","Diện tích sàn (m2)","number"],
+const RL_F=[["stt","STT","text"],["name","Tên chi nhánh","text"],["addr","Địa chỉ","text"],["region","Khu vực / Tỉnh","text"],["area","Diện tích sàn (m2)","number"],
   ["biz","Loại hình kinh doanh","text"],["reno","Nội dung cải tạo","area"],["current","Hiện trạng","area"],
   ["fashion","CN Fashion","sel",["","Có","Không"]],["fashionStatus","Tình trạng hoạt động Fashion","text"],["priority","Thứ tự ưu tiên","text"],
   ["layoutStatus","Tiến độ duyệt layout","sel",RL_LAYOUT],["layoutLink","Link layout","text"],["build","Xây dựng","sel",["","Có","Không"]],
   ["schedFrom","Lịch thi công — từ ngày","date"],["schedTo","Lịch thi công — đến ngày","date"],["status","Trạng thái relayout","sel",RL_STATUS],["reopen","Ngày khai trương lại","date"],["note","Ghi chú","area"]];
+const RL_FORM=["name","addr","stt","area","biz","reno","current"];
 function rlRec(){return DATA.stores[RL_ID];}
 function rlItems(){const r=rlRec();return r&&r.items?Object.entries(r.items).filter(([,x])=>x&&!x._del).map(([id,x])=>({id,...x})):[];}
 function rlEnsure(){if(!rlRec())commit({t:"create",store:{id:RL_ID,name:"⚙ Kế hoạch relayout (dữ liệu hệ thống — không xoá)",kind:"relayout",items:{}}},true);}
@@ -2300,15 +2302,15 @@ function rlForm(id){
       :t==="area"?`<textarea class="in" id="rl-${k}" rows="2">${esc(v)}</textarea>`
       :`<input class="in" id="rl-${k}" type="${t==="number"?"text":t}" ${t==="number"?'inputmode="decimal"':""} value="${esc(t==="number"?(v===""?"":String(v)):v)}">`;
     return `<div class="field ${wide?"wide":""}"><label for="rl-${k}">${l}${k==="name"?' <span style="color:var(--late)">*</span>':""}</label>${inp}</div>`;};
-  bg.innerHTML=`<form class="mdl rl-mdl" novalidate><div class="rl-hd"><h3>${id?"Cập nhật cửa hàng relayout":"Thêm cửa hàng vào kế hoạch relayout"}</h3><button type="button" class="mdl-x" id="rlX" aria-label="Đóng" title="Đóng (Esc)">${ic("x")}</button></div><div class="rl-grid">${RL_F.map(fld).join("")}</div>
+  bg.innerHTML=`<form class="mdl rl-mdl" novalidate><div class="rl-hd"><h3>${id?"Cập nhật cửa hàng relayout":"Thêm cửa hàng vào kế hoạch relayout"}</h3><button type="button" class="mdl-x" id="rlX" aria-label="Đóng" title="Đóng (Esc)">${ic("x")}</button></div><div class="rl-grid rl-g3">${RL_FORM.map(k=>RL_F.find(z=>z[0]===k)).map(fld).join("")}</div>
     <div class="err" id="rlE"></div><div class="row">${id&&S.isAdmin?`<button class="btn danger" type="button" id="rlDel" style="margin-right:auto">${ic("trash")}Xoá khỏi kế hoạch</button>`:""}<button class="btn" type="button" id="rlNo">Huỷ</button><button class="btn primary" type="submit">${id?"Lưu":"Thêm"}</button></div></form>`;
   document.body.appendChild(bg);
   const esc_=e=>{if(e.key==="Escape")close();};
   const close=()=>{bg.remove();document.removeEventListener("keydown",esc_);};document.addEventListener("keydown",esc_);
   bg.querySelector("#rlNo").onclick=close;bg.querySelector("#rlX").onclick=close;let downOut=false;bg.addEventListener("mousedown",e=>{downOut=e.target===bg;});bg.addEventListener("click",e=>{if(e.target===bg&&downOut)close();});
-  setTimeout(()=>bg.querySelector(id?"#rl-status":"#rl-stt").focus(),30);
+  setTimeout(()=>bg.querySelector(id?"#rl-current":"#rl-name").focus(),30);
   const del=bg.querySelector("#rlDel");if(del)del.onclick=()=>{if(confirm("Xoá cửa hàng này khỏi kế hoạch relayout?")){rlSave(id,{_del:1});close();toast("Đã xoá khỏi kế hoạch");}};
-  bg.querySelector("form").onsubmit=e=>{e.preventDefault();const p={};RL_F.forEach(([k,,t])=>{let v=bg.querySelector("#rl-"+k).value;v=t==="number"?rlNum(v):String(v).trim();p[k]=v;});
+  bg.querySelector("form").onsubmit=e=>{e.preventDefault();const p={};RL_F.filter(z=>RL_FORM.includes(z[0])).forEach(([k,,t])=>{let v=bg.querySelector("#rl-"+k).value;v=t==="number"?rlNum(v):String(v).trim();p[k]=v;});
     if(!p.name){bg.querySelector("#rlE").textContent="Nhập tên cửa hàng.";return;}
     {const hs=rlHist(x),old=hs[0]?hs[0].text:"";if(p.current&&p.current!==old){const lg={};if(old&&!Object.keys(x.curLog||{}).length)lg.h0={at:x.updatedAt||"",text:old};lg["h"+Date.now()]={at:now(),text:p.current};p.curLog=lg;}else if(!p.current&&old){p.current=old;}}
     rlSave(id||uid("r"),p);close();toast(id?"Đã lưu":"Đã thêm vào kế hoạch relayout");};
