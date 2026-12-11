@@ -80,7 +80,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
   .mtop .logo{padding:0;flex:1;min-width:0}.mtop .logo-mark{width:30px;height:30px;font-size:11.5px}
   .mtop .sync span{display:none}
   .content{padding:16px max(16px,env(safe-area-inset-right,0px)) calc(86px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  .tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
     padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
   .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);text-decoration:none;padding:5px 2px;border-radius:9px;position:relative;font-weight:500}
   .tabbar a[aria-current="page"]{color:var(--accent)}
@@ -1060,7 +1060,16 @@ body.locked #app,body.locked .shell{visibility:hidden}
 .ol-sort{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit}.ol-sort i{font-style:normal;font-size:10px;opacity:.45}.ol-sort:hover{color:var(--ink)}.ol-sort.on{color:var(--accent)}.ol-sort.on i{opacity:1}
 .rl-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .rl-k{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:2px;border-top:3px solid var(--na)}
-.rl-kpis.rl-k3{grid-template-columns:repeat(3,minmax(0,1fr))}.rl-k small{font-size:11.5px;color:var(--muted)}
+.rl-kpis.rl-k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rl-kpis.kr-k4{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:900px){.rl-kpis.kr-k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kr-sheet{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto;box-shadow:var(--shadow-sm)}
+.kr-sheet table{width:100%;min-width:900px;border-collapse:collapse}
+.kr-sheet th{background:var(--sunk);text-align:left;font-size:12px;font-weight:700;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:1}
+.kr-sheet td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13px;color:var(--ink)}
+.kr-sheet tbody tr:last-child td{border-bottom:0}.kr-sheet tr.cur td{background:#EEF8F2}
+.kr-wk b{font-size:14.5px;white-space:nowrap}.kr-wk small,.kr-kpi small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
+.kr-list{display:flex;flex-direction:column;gap:4px}.kr-list a{color:var(--ink);text-decoration:none;line-height:1.35}.kr-list a:hover{text-decoration:underline}
+.kr-list .d{display:inline-block;min-width:42px;color:var(--muted);font-variant-numeric:tabular-nums}.kr-none{color:var(--muted)}.rl-k small{font-size:11.5px;color:var(--muted)}
 .rl-k span{font-size:12.5px;color:var(--muted);font-weight:600}.rl-k b{font-size:26px;font-weight:700;letter-spacing:-.02em}
 .rl-k.k-ok{border-top-color:var(--ok)}.rl-k.k-run{border-top-color:var(--run)}.rl-k.k-hold{border-top-color:var(--hold)}.rl-k.k-late{border-top-color:var(--late)}
 .rl-tbl table{min-width:1250px}.rl-tbl td{vertical-align:middle;font-size:13px}.rl-tbl td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
@@ -1355,6 +1364,7 @@ function render(){
   else if(S.view==="viec-can-xu-ly") h+=viewActions();
   else if(S.view==="lich") h+=viewTimeline();
   else if(S.view==="relayout") h+=viewRelayout();
+  else if(S.view==="bao-cao-kpi") h+=viewKpiReport();
   else if(S.view==="cap-nhat-lich") h+=viewSchedule();
   else if(S.view==="cau-hinh") h+=viewConfig();
   else h+=viewOverview();
@@ -1368,9 +1378,9 @@ function render(){
 function renderNav(){
   const all=S.ready.stores?allCalc():[]; const late=S.ready.stores?actions(all).filter(a=>a.kind==="late").length:0;
   const cur=S.view==="cn"?"tong-quan":S.view;
-  const t=[["tong-quan","Tổng quan","grid",all.filter(c=>c.sk==="run").length,false],["cap-nhat-lich","Lịch khai trương","cal",0,false],["lich","Lịch tiến độ","chart",0,false],["relayout","Kế hoạch relayout","store",0,false],["cau-hinh","Cấu hình","cog",0,false]];
+  const t=[["tong-quan","Tổng quan","grid",all.filter(c=>c.sk==="run").length,false],["cap-nhat-lich","Lịch khai trương","cal",0,false],["bao-cao-kpi","Báo cáo KPI","flag",0,false],["lich","Lịch tiến độ","chart",0,false],["relayout","Kế hoạch relayout","store",0,false],["cau-hinh","Cấu hình","cog",0,false]];
   document.getElementById("nav").innerHTML=t.map(([k,l,i,n,hot])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${ic(i)}${l}${n?`<span class="cnt ${hot?"hot":""}">${n}</span>`:""}</a>`).join("");
-  document.getElementById("tabbar").innerHTML=t.map(([k,l,i,n,hot])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${ic(i)}<span>${l.replace("Việc cần xử lý","Cần xử lý").replace("Lịch tiến độ","Lịch").replace("Lịch khai trương","Khai trương").replace("Kế hoạch relayout","Relayout")}</span>${hot&&n?`<span class="dot">${n}</span>`:""}</a>`).join("");
+  document.getElementById("tabbar").innerHTML=t.map(([k,l,i,n,hot])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${ic(i)}<span>${l.replace("Việc cần xử lý","Cần xử lý").replace("Lịch tiến độ","Lịch").replace("Lịch khai trương","Khai trương").replace("Kế hoạch relayout","Relayout").replace("Báo cáo KPI","KPI")}</span>${hot&&n?`<span class="dot">${n}</span>`:""}</a>`).join("");
 }
 function pill(k,t,cls){return `<span class="pill ${k} ${cls||""}">${esc(t)}</span>`;}
 function dots(c){
@@ -1451,9 +1461,9 @@ function viewOverview(){
   const act=all.filter(c=>c.sk==="run");
   const acts=actions(all);
   const near=act.filter(c=>c.dKT!==null&&c.dKT>=0&&c.dKT<=14).length;
-  const KPI_W=2,wS=addDays(T,-((new Date(toT(T)).getUTCDay()+6)%7)),wE=addDays(wS,6);
-  const wkL=all.filter(c=>c.st.openDate&&c.st.openDate>=wS&&c.st.openDate<=wE&&!isHoan(c.st)&&!isTL(c.st));
-  const wkN=wkL.length,wkOk=wkN>=KPI_W,wkFill=Math.min(100,Math.round(wkN/KPI_W*100));
+  const WK=weekKpi(all,monOf(T)),KPI_W=WK.K.open,wS=WK.wS,wE=WK.wE;
+  const wkL=WK.kt.concat(WK.rl);
+  const wkN=WK.kt.length,wkOk=WK.pass,wkFill=wkOk?100:Math.min(100,Math.round(Math.max(WK.kt.length/WK.K.open,WK.rl.length/WK.K.relayout)*100));
   const late=acts.filter(a=>a.kind==="late").length;
   const matLate=act.reduce((a,c)=>a+(c.plan&&c.planOn?c.plan.mats.filter(m=>m.w.k==="late").length:0),0);
   const doingN=act.filter(c=>c.st.handover&&c.st.handover<=T).length;
@@ -1463,7 +1473,7 @@ function viewOverview(){
   h+=`<div class="ov-kpis">
     <button type="button" class="ov-k" data-filter="dang"><span class="l">Đang triển khai</span><b>${act.length}</b><span class="s">căn · ${doingN} căn đã nhận nhà</span></button>
     <a class="ov-k ${near?"warn":""}" href="#cap-nhat-lich"><span class="l">Khai trương trong 14 ngày</span><b>${near}</b><span class="s">căn · xem lịch khai trương →</span></a>
-    <a class="ov-k kpi-w ${wkOk?"ok":"bad"}" href="#cap-nhat-lich" style="--fill:${wkFill}%" title="${esc(wkL.map(c=>fd(c.st.openDate)+" · "+(c.st.name||"")).join("\n")||"Chưa có căn nào khai trương tuần này")}"><span class="l">KPI khai trương tuần này (${fd(wS)}–${fd(wE)})</span><b>${wkN}<small>/${KPI_W}</small></b><span class="s">${wkOk?"Đạt KPI "+KPI_W+" căn/tuần":"⚠ Thiếu "+(KPI_W-wkN)+" căn so với KPI "+KPI_W+" căn/tuần"}</span></a>
+    <a class="ov-k kpi-w ${wkOk?"ok":"bad"}" href="#bao-cao-kpi" style="--fill:${wkFill}%" title="${esc(wkL.map(c=>fd(c.st.openDate)+" · "+(c.st.name||"")).join("\n")||"Chưa có căn nào khai trương tuần này")}"><span class="l">KPI khai trương tuần này (${fd(wS)}–${fd(wE)})</span><b>${wkN}<small>/${KPI_W}</small></b><span class="s">${wkN>=KPI_W?"Đạt KPI "+KPI_W+" căn/tuần":wkOk?"Đạt KPI nhờ "+WK.rl.length+" căn relayout":"⚠ Thiếu "+(KPI_W-wkN)+" căn khai trương (hoặc cần "+WK.K.relayout+" căn relayout, đang có "+WK.rl.length+")"}</span></a>
   </div>`;
   const F=[["dang","Đang theo dõi",c=>!c.opened],["kt","Đã khai trương",c=>c.opened&&!c.st.hold],["hoan","Tạm hoãn",c=>!c.opened&&isHoan(c.st)],["all","Tất cả",()=>true]];
   const fx=F.find(f=>f[0]===S.filter)||F[0];
@@ -1860,6 +1870,7 @@ function viewStore(){
 function viewConfig(){
   const d=S.cfgDraft||(S.cfgDraft=JSON.parse(JSON.stringify(cfg())));
   if(!Array.isArray(d.templates)||!d.templates.length) d.templates=JSON.parse(JSON.stringify(tpls()));
+  if(!d.kpi) d.kpi={...kpiCfg()};
   const ed=S.isAdmin, ro=ed?"":"readonly";
   let h=`<div class="ph"><div><h1>Cấu hình</h1><p>${ed?"Thay đổi áp dụng cho mọi chi nhánh sau khi bấm Lưu":"Chỉ Editor hoặc chủ trang được sửa cấu hình"}</p></div>
    ${ed?`<div class="right"><button class="btn" type="button" id="cfgReset">Bỏ thay đổi</button><button class="btn primary" type="button" id="cfgSave">Lưu cấu hình</button></div>`:""}</div>
@@ -1891,6 +1902,10 @@ function viewConfig(){
      </div>
      <div class="btn-row"><button class="btn sm" type="button" id="exportJson">${ic("dl")}Sao lưu JSON</button><label class="btn sm" for="importJson" style="cursor:pointer">Khôi phục từ JSON</label><input type="file" id="importJson" accept=".json,application/json" hidden></div>
      <span class="muted" style="font-size:12px">Cần Chrome hoặc Edge trên máy tính để dùng file dữ liệu chung.</span></div>
+   <div class="panel cfg-card"><h3>KPI tuần</h3>
+     <div class="field"><label for="kpiOpen">Số căn khai trương tối thiểu mỗi tuần</label><input class="in" type="number" min="1" id="kpiOpen" data-kpi="open" value="${esc(d.kpi.open)}" ${ro} style="max-width:140px"></div>
+     <div class="field"><label for="kpiRl">Nếu không đủ khai trương: số căn relayout khai trương tối thiểu</label><input class="in" type="number" min="1" id="kpiRl" data-kpi="relayout" value="${esc(d.kpi.relayout)}" ${ro} style="max-width:140px"></div>
+     <span class="muted" style="font-size:12.5px">Tuần đạt KPI khi đủ số căn khai trương (loại hình Xây mới, Sửa chữa) hoặc đủ số căn loại hình Relayout khai trương trong tuần. Ngày lấy theo Lịch khai trương; không tính căn tạm hoãn và thanh lý. Xem từng tuần ở <a href="#bao-cao-kpi">Báo cáo KPI</a>.</span></div>
    <div class="panel cfg-card"><h3>Cách tính</h3><div class="muted" style="font-size:13px;display:flex;flex-direction:column;gap:6px">
      <span>Tiến độ tổng = (số hạng mục A đã xong + tổng % các WF) ÷ (số hạng mục A áp dụng + số WF áp dụng).</span>
      <span>Hạn hạng mục A = ngày khai trương − N ngày. Quá hạn mà chưa “Đã xong” → trễ; còn 0–3 ngày → sắp đến hạn.</span>
@@ -2133,6 +2148,7 @@ app.addEventListener("change",e=>{
   if(el.id==="actPic"){S.actPic=el.value;render();return;}
   if(el.id==="importJson"&&el.files&&el.files[0]){importJson(el.files[0]);el.value="";return;}
   if(el.dataset.tp!=null){const t=S.cfgDraft.templates[+el.dataset.tp][el.dataset.tl][+el.dataset.ti],f=el.dataset.f;t[f]=f==="start"||f==="offset"?-Math.abs(Number(el.value)||0):f==="days"?Math.max(1,Number(el.value)||1):el.value;return;}
+  if(el.dataset.kpi!=null){S.cfgDraft.kpi=S.cfgDraft.kpi||{...kpiCfg()};S.cfgDraft.kpi[el.dataset.kpi]=Math.max(1,Math.round(Number(el.value)||1));return;}
   if(el.dataset.cm!=null){const m=S.cfgDraft.manual[+el.dataset.cm];m[el.dataset.f]=el.dataset.f==="offset"?Number(el.value)||0:el.value;return;}
   if(el.dataset.cw!=null){const w=S.cfgDraft.workflows[+el.dataset.cw];w.steps=el.value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.lastIndexOf("|");return i>0?{n:l.slice(0,i).trim(),p:Math.max(0,Math.min(100,Number(l.slice(i+1))||0))}:{n:l,p:0};});return;}
 });
@@ -2168,6 +2184,8 @@ app.addEventListener("click",e=>{
   if(t.id==="rlCsv"){rlCsv();return;}
   if(t.dataset.rlf!=null){S.rlF=t.dataset.rlf;render();return;}
   if(t.dataset.rlb!=null){S.rlB=t.dataset.rlb;render();return;}
+  if(t.dataset.kpiy!=null){S.kpiY=t.dataset.kpiy;render();return;}
+  if(t.id==="kpiCsv"){kpiCsv();return;}
   if(t.dataset.rlsort){const k=t.dataset.rlsort,c=S.rlSort||["stt",1];S.rlSort=[k,c[0]===k?-c[1]:1];render();return;}
   if(t.id==="schedCopy"){const ta=document.getElementById("schedTxt");const v=ta?ta.value:"";(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast("Đã sao chép nội dung cập nhật lịch"),()=>{ta.select();document.execCommand("copy");toast("Đã sao chép nội dung cập nhật lịch");});return;}
   if(t.id==="schedReset"){S.schedEdit=null;render();return;}
@@ -2186,7 +2204,7 @@ app.addEventListener("click",e=>{
   if(t.dataset.tpdel){const [ti,tl,i]=t.dataset.tpdel.split("|");S.cfgDraft.templates[+ti][tl].splice(+i,1);render();return;}
   if(t.dataset.cmdel!=null){S.cfgDraft.manual.splice(+t.dataset.cmdel,1);render();return;}
   if(t.id==="cfgReset"){S.cfgDraft=null;render();return;}
-  if(t.id==="cfgSave"){const d=S.cfgDraft;commit({t:"config",config:{manual:d.manual,workflows:d.workflows,templates:d.templates,updatedAt:now(),updatedBy:S.me||""}});S.cfgDraft=null;render();return;}
+  if(t.id==="cfgSave"){const d=S.cfgDraft;commit({t:"config",config:{manual:d.manual,workflows:d.workflows,templates:d.templates,kpi:d.kpi||kpiCfg(),updatedAt:now(),updatedBy:S.me||""}});S.cfgDraft=null;render();return;}
   if(t.id==="setSave"){SET.token=document.getElementById("setTok").value.trim().replace(/^Bearer\s+/i,"");SET.apiBase=document.getElementById("setApi").value.trim()||SET.apiBase;SET.autoMin=Math.max(0,Number(document.getElementById("setAuto").value)||0);saveSet();toState();render();toast("Đã lưu kết nối");return;}
   if(t.id==="apiTest"){testApi(document.getElementById("testTid").value.trim());return;}
   if(t.id==="sheetOn"){connectSheet(document.getElementById("sheetUrl").value);return;}
@@ -2323,6 +2341,51 @@ function rlForm(id){
     {const hs=rlHist(x),old=hs[0]?hs[0].text:"";if(p.current&&p.current!==old){const lg={};if(old&&!Object.keys(x.curLog||{}).length)lg.h0={at:x.updatedAt||"",text:old};lg["h"+Date.now()]={at:now(),text:p.current};p.curLog=lg;}else if(!p.current&&old){p.current=old;}}
     if(!id){const mx=rlItems().reduce((m,y)=>Math.max(m,Number(rlNum(y.stt))||0),0);p.stt=String(mx+1);}
     rlSave(id||uid("r"),p);close();toast(id?"Đã lưu":"Đã thêm vào kế hoạch relayout · STT "+p.stt);};
+}
+function kpiCfg(){const k=(cfg()&&cfg().kpi)||{};return {open:Number(k.open)>0?Number(k.open):2,relayout:Number(k.relayout)>0?Number(k.relayout):4};}
+function monOf(s){return addDays(s,-((new Date(toT(s)).getUTCDay()+6)%7));}
+function isoWeek(s){const t=new Date(toT(s));t.setUTCDate(t.getUTCDate()-((t.getUTCDay()+6)%7)+3);const y=t.getUTCFullYear(),f=new Date(Date.UTC(y,0,4));return {y,w:1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7)};}
+function weekKpi(all,wS){
+  const wE=addDays(wS,6),K=kpiCfg(),inW=d=>!!d&&d>=wS&&d<=wE,live=c=>!isHoan(c.st)&&!isTL(c.st);
+  const by=f=>(a,b)=>String(a.st[f]).localeCompare(String(b.st[f]))||String(a.st.name||"").localeCompare(String(b.st.name||""),"vi");
+  const nn=all.filter(c=>live(c)&&inW(c.st.handover)).sort(by("handover"));
+  const kt=all.filter(c=>live(c)&&buildOf(c.st)!=="Relayout"&&inW(c.st.openDate)).sort(by("openDate"));
+  const rl=all.filter(c=>live(c)&&buildOf(c.st)==="Relayout"&&inW(c.st.openDate)).sort(by("openDate"));
+  return {wS,wE,nn,kt,rl,K,pass:kt.length>=K.open||rl.length>=K.relayout,...isoWeek(wS)};
+}
+function kpiWeeks(all,year){
+  const T=today(),cur=monOf(T),ds=[];
+  all.forEach(c=>{if(isHoan(c.st)||isTL(c.st))return;[c.st.handover,c.st.openDate].forEach(d=>{if(d&&d.slice(0,4)===String(year))ds.push(d);});});
+  let a=ds.length?monOf(ds.reduce((x,y)=>x<y?x:y)):cur,b=ds.length?monOf(ds.reduce((x,y)=>x>y?x:y)):cur;
+  if(String(year)===T.slice(0,4)){if(cur<a)a=cur;if(cur>b)b=cur;}
+  const out=[];for(let w=a;w<=b&&out.length<60;w=addDays(w,7))out.push(weekKpi(all,w));return out;
+}
+function kpiState(w,T){if(w.wS>T)return w.pass?["na","Dự kiến đạt"]:["na","Chưa đến"];if(w.pass)return ["ok","Đạt"];return w.wE>=T?["run","Đang diễn ra"]:["late","Không đạt"];}
+function kpiWhy(w){const K=w.K;return w.kt.length>=K.open?w.kt.length+"/"+K.open+" căn khai trương":w.kt.length+"/"+K.open+" khai trương · "+w.rl.length+"/"+K.relayout+" relayout";}
+function viewKpiReport(){
+  const all=allCalc(),T=today(),cur=monOf(T),K=kpiCfg();
+  const ys=[...new Set(all.flatMap(c=>[c.st.handover,c.st.openDate]).filter(Boolean).map(d=>d.slice(0,4)).concat([T.slice(0,4)]))].sort();
+  const y=S.kpiY&&ys.includes(S.kpiY)?S.kpiY:T.slice(0,4);
+  const W=kpiWeeks(all,y),past=W.filter(w=>w.wE<T),okN=past.filter(w=>w.pass).length,cw=W.find(w=>w.wS===cur);
+  const sum=k=>W.reduce((a,w)=>a+w[k].length,0);
+  const L=(arr,f)=>arr.length?`<div class="kr-list">${arr.map(c=>`<a href="#cn-${esc(c.st.id)}"><span class="d">${fd(c.st[f])}</span>${esc(c.st.name||"(chưa đặt tên)")}</a>`).join("")}</div>`:`<span class="kr-none">—</span>`;
+  let h=`<div class="ph"><div><span class="eb">Báo cáo</span><h1>Báo cáo KPI tuần</h1><p>Mỗi tuần cần ít nhất ${K.open} căn khai trương; nếu không đủ thì cần ít nhất ${K.relayout} căn relayout khai trương. Tuần tính từ Thứ Hai đến Chủ nhật, ngày lấy theo Lịch khai trương.</p></div>
+    <div class="right">${ys.length>1?`<div class="seg-f" role="group" aria-label="Chọn năm">${ys.map(v=>`<button type="button" data-kpiy="${v}" aria-pressed="${v===y}">${v}</button>`).join("")}</div>`:""}<button class="btn" type="button" id="kpiCsv">${ic("dl")}Xuất CSV</button></div></div>`;
+  h+=`<div class="rl-kpis kr-k4">
+    <div class="rl-k k-${past.length&&okN<past.length?"late":"ok"}"><span>Tuần đạt KPI (đã kết thúc)</span><b>${okN}/${past.length}</b><small>${past.length?Math.round(okN/past.length*100)+"% số tuần":"Chưa có tuần nào kết thúc"}</small></div>
+    <div class="rl-k k-run"><span>Tuần này (${fd(cur)}–${fd(addDays(cur,6))})</span><b>${cw?cw.kt.length:0}<small style="font-size:14px">/${K.open}</small></b><small>${cw?(cw.pass?"Đã đạt KPI":"Relayout "+cw.rl.length+"/"+K.relayout):"Không thuộc năm đang xem"}</small></div>
+    <div class="rl-k k-ok"><span>Khai trương năm ${y}</span><b>${sum("kt")}</b><small>+ ${sum("rl")} căn relayout khai trương</small></div>
+    <div class="rl-k k-hold"><span>Nhận nhà năm ${y}</span><b>${sum("nn")}</b><small>căn</small></div></div>`;
+  h+=`<section class="sec" style="margin-top:18px"><div class="kr-sheet"><table><thead><tr><th scope="col" style="width:86px">Tuần</th><th scope="col" style="width:190px">Từ ngày – Đến ngày</th><th scope="col">Nhận nhà</th><th scope="col">Khai trương</th><th scope="col">Relayout khai trương</th><th scope="col" style="width:170px">KPI</th></tr></thead><tbody>${W.map(w=>{const s=kpiState(w,T);
+      return `<tr class="${w.wS===cur?"cur":""}"><td class="kr-wk"><b>Tuần ${w.w}</b><small>${w.y}${w.wS===cur?" · tuần này":""}</small></td><td>${fdy(w.wS)} – ${fdy(w.wE)}</td><td>${L(w.nn,"handover")}</td><td>${L(w.kt,"openDate")}</td><td>${L(w.rl,"openDate")}</td><td class="kr-kpi">${pill(s[0],s[1])}<small>${esc(kpiWhy(w))}</small></td></tr>`;}).join("")}</tbody></table></div></section>`;
+  return h;
+}
+function kpiCsv(){
+  const all=allCalc(),T=today(),y=S.kpiY||T.slice(0,4),nm=(a,f)=>a.map(c=>fd(c.st[f])+" "+(c.st.name||"")).join("; ");
+  const rows=[["Tuần","Năm","Từ ngày","Đến ngày","Nhận nhà","Khai trương","Relayout khai trương","Số căn khai trương","Số căn relayout","KPI"]];
+  kpiWeeks(all,y).forEach(w=>rows.push([w.w,w.y,fdy(w.wS),fdy(w.wE),nm(w.nn,"handover"),nm(w.kt,"openDate"),nm(w.rl,"openDate"),w.kt.length,w.rl.length,kpiState(w,T)[1]]));
+  const csv="﻿"+rows.map(r=>r.map(v=>{v=String(v??"");return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",")).join("\r\n");
+  download("bao-cao-kpi-"+y+".csv",csv,"text/csv;charset=utf-8");
 }
 function rlCsv(){const rows=[RL_F.map(f=>f[1])];rlItems().sort((a,b)=>String(a.stt).localeCompare(String(b.stt),"vi",{numeric:true})).forEach(x=>rows.push(RL_F.map(([k,,t])=>t==="date"&&x[k]?fdy(x[k]):x[k]??"")));
   const csv="﻿"+rows.map(r=>r.map(v=>{v=String(v??"");return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",")).join("\r\n");download("ke-hoach-relayout-"+today()+".csv",csv,"text/csv;charset=utf-8");}
@@ -2602,7 +2665,7 @@ function route(){
   const h=location.hash.replace("#","");
   S.confirmDel=false;
   if(h.startsWith("cn-")){S.view="cn";S.storeId=h.slice(3);}
-  else if(["lich","cap-nhat-lich","cau-hinh","relayout"].includes(h)) S.view=h;
+  else if(["lich","cap-nhat-lich","cau-hinh","relayout","bao-cao-kpi"].includes(h)) S.view=h;
   else S.view="tong-quan";
   if(S.view!=="cau-hinh") S.cfgDraft=null;
   render();window.scrollTo(0,0);playIntro();
