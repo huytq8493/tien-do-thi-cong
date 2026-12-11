@@ -314,6 +314,7 @@ tfoot td{font-size:12px;color:var(--muted);background:var(--sunk)!important;bord
 .milestones{padding:20px 16px 16px;margin-top:14px}
 .note-box{margin-top:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .note-box textarea{min-height:64px;background:var(--surface)}
+.memo-box .lbl{display:inline-flex;align-items:center;gap:6px}.memo-box .lbl svg.i{width:15px;height:15px;color:var(--muted)}.memo-box textarea{min-height:96px;resize:vertical;white-space:pre-wrap}.memo-hint{font-size:12px}
 .subnav{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;display:flex;gap:4px;margin:22px 0 0;padding:8px 0;background:var(--bg);overflow-x:auto;scrollbar-width:none}
 @media (max-width:900px){.subnav{top:calc(env(safe-area-inset-top,0px) + 50px)}}
 .subnav button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer;white-space:nowrap;font-weight:500;color:var(--ink-2)}
@@ -1808,6 +1809,7 @@ function viewStore(){
   ${infoSection(st,dis)}
   ${buildPanel(st,c)}
   <section class="panel note-box"><label class="lbl" for="f-note">Hiện trạng / Vướng mắc / Next step</label>${inp("f-note","note",st.note,"area",'placeholder="VD: Đang chờ chủ nhà chốt bản vẽ · Next step: …"')}</section>
+  <section class="panel note-box memo-box"><label class="lbl" for="f-memo">${ic("list")}Ghi chú</label>${inp("f-memo","memo",st.memo,"area",'rows="4" placeholder="Thông tin cần nhớ: số điện thoại chủ nhà, mã hợp đồng, lưu ý mặt bằng, …"')}<span class="muted memo-hint">Ghi chú riêng của chi nhánh, không đưa vào tin nhắn Zalo. Tự lưu khi bấm ra ngoài ô.${st.memo&&st.memoAt?` Cập nhật lần cuối ${esc(fdy(String(st.memoAt).slice(0,10)))}${st.memoBy?" · "+esc(st.memoBy):""}.`:""}</span></section>
   <nav class="subnav" aria-label="Phần trong trang">
     <button type="button" data-jump="sec-a">Hạng mục A<span class="c">${c.mDone}/${c.mApp}</span></button>
     <button type="button" data-jump="sec-b">Workflow B<span class="c">${pct(c.wAvg)}</span></button>
@@ -2136,6 +2138,7 @@ app.addEventListener("change",e=>{
     if(k==="buildType"){const st=S.stores[id];saveStore(id,{buildType:v,biz:bizOf(st),type:typeLabel({buildType:v,biz:bizOf(st)}," – ")});return;}
     if((k==="handover"||k==="openDate")&&S.stores[id]){const old=S.stores[id][k]||"";if(old&&old!==v){el.value=old;askReason(id,k,old,v);return;}}
     if(k==="track"){if(v==="hoan")saveStore(id,{hold:true,track:""});else saveStore(id,{track:v,hold:false});return;}
+    if(k==="memo"){saveStore(id,{memo:v,memoAt:now(),memoBy:S.me||""});return;}
     if(k==="hold") v=!!v;
     if(/\.pDays$/.test(k)) v=v?Math.max(1,parseInt(v,10)||1):"";
     if(/^plan\.items\.\w+\.pct$/.test(k)){const pid=k.split(".")[2];const ex=(((S.stores[id].plan||{}).items||{})[pid])||{};
