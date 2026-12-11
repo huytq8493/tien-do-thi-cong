@@ -1807,9 +1807,9 @@ function viewStore(){
     ${S.isAdmin?`<div class="hero-actions h3-act">${S.confirmDel?`<span class="confirm">Xoá vĩnh viễn “${esc(st.name||"chi nhánh này")}” và toàn bộ nhật ký? <button class="btn sm danger" type="button" id="delYes">${ic("trash")}Xoá</button><button class="btn sm" type="button" id="delNo">Huỷ</button></span>`:`<button class="btn sm" type="button" data-add-store="1">${ic("plus")}Thêm chi nhánh</button><button class="btn sm danger" type="button" id="delStore">${ic("trash")}Xoá</button>`}</div>`:""}
     </section>
   ${infoSection(st,dis)}
-  ${buildPanel(st,c)}
   <section class="panel note-box"><label class="lbl" for="f-note">Hiện trạng / Vướng mắc / Next step</label>${inp("f-note","note",st.note,"area",'placeholder="VD: Đang chờ chủ nhà chốt bản vẽ · Next step: …"')}</section>
   <section class="panel note-box memo-box"><label class="lbl" for="f-memo">${ic("list")}Ghi chú</label>${inp("f-memo","memo",st.memo,"area",'rows="4" placeholder="Thông tin cần nhớ: số điện thoại chủ nhà, mã hợp đồng, lưu ý mặt bằng, …"')}<span class="muted memo-hint">Ghi chú riêng của chi nhánh, không đưa vào tin nhắn Zalo. Tự lưu khi bấm ra ngoài ô.${st.memo&&st.memoAt?` Cập nhật lần cuối ${esc(fdy(String(st.memoAt).slice(0,10)))}${st.memoBy?" · "+esc(st.memoBy):""}.`:""}</span></section>
+  ${buildPanel(st,c)}
   <nav class="subnav" aria-label="Phần trong trang">
     <button type="button" data-jump="sec-a">Hạng mục A<span class="c">${c.mDone}/${c.mApp}</span></button>
     <button type="button" data-jump="sec-b">Workflow B<span class="c">${pct(c.wAvg)}</span></button>
