@@ -314,7 +314,7 @@ tfoot td{font-size:12px;color:var(--muted);background:var(--sunk)!important;bord
 .milestones{padding:20px 16px 16px;margin-top:14px}
 .note-box{margin-top:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .note-box textarea{min-height:64px;background:var(--surface)}
-.memo-box .lbl{display:inline-flex;align-items:center;gap:6px}.memo-box .lbl svg.i{width:15px;height:15px;color:var(--muted)}.memo-box textarea{min-height:96px;resize:vertical;white-space:pre-wrap}.memo-hint{font-size:12px}
+.memo-f textarea{min-height:76px;resize:vertical;white-space:pre-wrap}.memo-hint{font-size:12px;margin-top:2px}
 .subnav{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;display:flex;gap:4px;margin:22px 0 0;padding:8px 0;background:var(--bg);overflow-x:auto;scrollbar-width:none}
 @media (max-width:900px){.subnav{top:calc(env(safe-area-inset-top,0px) + 50px)}}
 .subnav button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer;white-space:nowrap;font-weight:500;color:var(--ink-2)}
@@ -1773,6 +1773,7 @@ function infoSection(st,dis){
       <div class="field"><label for="f-code">Mã / số thứ tự</label>${inp("f-code","code",st.code)}</div>
       <div class="field"><label for="f-track">Nhóm theo dõi / giai đoạn</label><select class="in" id="f-track" data-k="track" ${dis}><option value="" ${!st.track&&!isHoan(st)?"selected":""}>Tự động (${esc((TRACK.find(t=>t[0]===trackOf({...st,track:""}))||[])[1])})</option>${TRACK.map(t=>`<option value="${t[0]}" ${!isHoan(st)&&st.track===t[0]?"selected":""}>${t[1]}</option>`).join("")}<option value="hoan" ${isHoan(st)?"selected":""}>Tạm hoãn</option></select></div>
       <div class="field wide"><label for="f-scope">Hạng mục cần thi công</label>${inp("f-scope","scope",st.scope,"text",'placeholder="Xây dựng, Thạch cao, Cửa cuốn, Kính, Logo, Bảng hiệu, Đồng hồ điện"')}</div>
+      <div class="field wide memo-f"><label for="f-memo">Ghi chú</label>${inp("f-memo","memo",st.memo,"area",'rows="3" placeholder="Thông tin cần nhớ: số điện thoại chủ nhà, mã hợp đồng, lưu ý mặt bằng, …"')}<span class="muted memo-hint">Không đưa vào tin nhắn Zalo · tự lưu khi bấm ra ngoài ô${st.memo&&st.memoAt?` · cập nhật ${esc(fdy(String(st.memoAt).slice(0,10)))}${st.memoBy?" bởi "+esc(st.memoBy):""}`:""}</span></div>
       <datalist id="types"><option>Shop</option><option>Shop + Fashion</option><option>Shop + Electronics</option><option>Shop + Fashion + Electronics</option><option>Relayout</option><option>Thanh lý mặt bằng</option></datalist>
     </div></section>`;
 }
@@ -1808,7 +1809,6 @@ function viewStore(){
     </section>
   ${infoSection(st,dis)}
   <section class="panel note-box"><label class="lbl" for="f-note">Hiện trạng / Vướng mắc / Next step</label>${inp("f-note","note",st.note,"area",'placeholder="VD: Đang chờ chủ nhà chốt bản vẽ · Next step: …"')}</section>
-  <section class="panel note-box memo-box"><label class="lbl" for="f-memo">${ic("list")}Ghi chú</label>${inp("f-memo","memo",st.memo,"area",'rows="4" placeholder="Thông tin cần nhớ: số điện thoại chủ nhà, mã hợp đồng, lưu ý mặt bằng, …"')}<span class="muted memo-hint">Ghi chú riêng của chi nhánh, không đưa vào tin nhắn Zalo. Tự lưu khi bấm ra ngoài ô.${st.memo&&st.memoAt?` Cập nhật lần cuối ${esc(fdy(String(st.memoAt).slice(0,10)))}${st.memoBy?" · "+esc(st.memoBy):""}.`:""}</span></section>
   ${buildPanel(st,c)}
   <nav class="subnav" aria-label="Phần trong trang">
     <button type="button" data-jump="sec-a">Hạng mục A<span class="c">${c.mDone}/${c.mApp}</span></button>
