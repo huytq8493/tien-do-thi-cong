@@ -2167,6 +2167,7 @@ app.addEventListener("click",e=>{
   if(t.id==="exportCsv"){exportCsv();return;}
   if(t.id==="rlCsv"){rlCsv();return;}
   if(t.dataset.rlf!=null){S.rlF=t.dataset.rlf;render();return;}
+  if(t.dataset.rlb!=null){S.rlB=t.dataset.rlb;render();return;}
   if(t.dataset.rlsort){const k=t.dataset.rlsort,c=S.rlSort||["stt",1];S.rlSort=[k,c[0]===k?-c[1]:1];render();return;}
   if(t.id==="schedCopy"){const ta=document.getElementById("schedTxt");const v=ta?ta.value:"";(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast("Đã sao chép nội dung cập nhật lịch"),()=>{ta.select();document.execCommand("copy");toast("Đã sao chép nội dung cập nhật lịch");});return;}
   if(t.id==="schedReset"){S.schedEdit=null;render();return;}
@@ -2277,16 +2278,20 @@ function viewRelayout(){
   const hasR=x=>!!String(x.reno||"").trim(),hasC=x=>rlHist(x).length>0,wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
   const F=[["all","Tất cả",()=>true],...RL_STATUS.map(k=>["st:"+k,k,x=>rlSt(x)===k])];
   const fx=F.find(z=>z[0]===f)||F[0];
+  const BO=((RL_F.find(z=>z[0]==="batch")||[])[3]||[]).filter(Boolean),bf=S.rlB||"all";
+  const BF=[["all","Tất cả đợt",()=>true],...BO.map(k=>["b:"+k,k,x=>(x.batch||"")===k]),["b:","Chưa có đợt",x=>!x.batch]];
+  const bx=BF.find(z=>z[0]===bf)||BF[0];
   const [sk,dir]=S.rlSort||["batch",1];
   const val=x=>sk==="stt"||sk==="area"||sk==="revenue"?(rlNum(x[sk])===""?Infinity*dir:rlNum(x[sk])):sk==="sched"||sk==="schedFrom"?(x.schedFrom||"9999"):sk==="batch"?(x.batch||"\uffff"):sk==="biz"?rlBiz(x):sk==="status"?rlSt(x):String(x[sk]||"");
-  const list=all.filter(fx[2]).filter(x=>!q||[x.stt,x.name,x.addr,x.region,x.note,x.current,x.reno,rlBiz(x)].join(" ").toLowerCase().includes(q))
+  const list=all.filter(fx[2]).filter(bx[2]).filter(x=>!q||[x.stt,x.name,x.addr,x.region,x.note,x.current,x.reno,rlBiz(x)].join(" ").toLowerCase().includes(q))
     .sort((a,b)=>{const p=val(a),r=val(b);return (typeof p==="number"&&typeof r==="number"?p-r:String(p).localeCompare(String(r),"vi",{numeric:true}))*dir||String(a.schedFrom||"9999").localeCompare(String(b.schedFrom||"9999"))||((Number(rlNum(a.stt))||1e9)-(Number(rlNum(b.stt))||1e9));});
   const th=(k,l)=>`<th><button type="button" class="ol-sort ${sk===k?"on":""}" data-rlsort="${k}">${l}<i>${sk===k?(dir>0?"▲":"▼"):"↕"}</i></button></th>`;
   let h=`<div class="ph"><div><span class="eb">Cửa hàng hiện hữu</span><h1>Kế hoạch relayout</h1><p>Danh sách cửa hàng relayout · hiện trạng và nội dung cải tạo</p></div>
     <div class="right"><button class="btn" type="button" id="rlCsv">${ic("dl")}Xuất CSV</button>${S.canWrite?`<button class="btn primary" type="button" data-rledit="">${ic("plus")}Thêm cửa hàng</button>`:""}</div></div>`;
   {const yes=all.filter(x=>x.expand==="Có").length,no=all.filter(x=>x.expand==="Không").length,un=all.length-yes-no;
   h+=`<div class="rl-kpis rl-k3">${[["Tổng cửa hàng",all.length,"na",un?un+" căn chưa chọn thi công mở rộng":""],["Cần thi công mở rộng",yes,"run",""],["Không cần thi công mở rộng",no,"ok",""]].map(([l,n,k,sub])=>`<div class="rl-k k-${k}"><span>${l}</span><b>${n}</b>${sub?`<small>${sub}</small>`:""}</div>`).join("")}</div>`;}
-  h+=`<section class="sec" style="margin-top:18px"><div class="sec-h"><div class="seg-f" role="group" aria-label="Lọc trạng thái">${F.map(z=>`<button type="button" data-rlf="${esc(z[0])}" aria-pressed="${fx[0]===z[0]}">${esc(z[1])}<span class="c">${all.filter(z[2]).length}</span></button>`).join("")}</div>
+  h+=`<section class="sec" style="margin-top:18px"><div class="sec-h"><div class="seg-f" role="group" aria-label="Lọc trạng thái">${F.map(z=>`<button type="button" data-rlf="${esc(z[0])}" aria-pressed="${fx[0]===z[0]}">${esc(z[1])}<span class="c">${all.filter(bx[2]).filter(z[2]).length}</span></button>`).join("")}</div>
+    <div class="seg-f" role="group" aria-label="Lọc theo đợt">${BF.filter(z=>z[0]==="all"||z[0]===bx[0]||all.some(z[2])).map(z=>`<button type="button" data-rlb="${esc(z[0])}" aria-pressed="${bx[0]===z[0]}">${esc(z[1])}<span class="c">${all.filter(fx[2]).filter(z[2]).length}</span></button>`).join("")}</div>
     <div class="right"><label class="search">${ic("search")}<input class="in" id="rlQ" type="search" placeholder="Tìm cửa hàng, địa chỉ…" value="${esc(S.rlQ||"")}"></label></div></div>`;
   if(!all.length) h+=`<div class="panel empty"><b>Chưa có cửa hàng nào trong kế hoạch relayout</b>Bấm “Thêm cửa hàng” để khai báo.</div>`;
   else if(!list.length) h+=`<div class="panel empty"><b>Không có cửa hàng phù hợp</b>Chọn bộ lọc khác hoặc xoá từ khoá tìm kiếm.</div>`;
