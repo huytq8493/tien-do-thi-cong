@@ -2252,8 +2252,8 @@ function exportCsv(){
 /* ---------- KẾ HOẠCH RELAYOUT (lưu trong bản ghi đặc biệt "__rl") ---------- */
 const RL_ID="__rl";
 const RL_LAYOUT=["Chưa duyệt","Đang duyệt","Đã duyệt Layout","Cancel"];
-const RL_STATUS=["Tạm ngưng","Chờ duyệt","Đã duyệt"];
-const RL_STK={"Tạm ngưng":"late","Chờ duyệt":"hold","Đã duyệt":"ok"};
+const RL_STATUS=["Chờ duyệt","Đã duyệt","Đang xây","Đã xong","Tạm ngưng"];
+const RL_STK={"Chờ duyệt":"hold","Đã duyệt":"run","Đang xây":"soon","Đã xong":"ok","Tạm ngưng":"late"};
 const RL_LYK={"Chưa duyệt":"na","Đang duyệt":"soon","Đã duyệt Layout":"ok","Cancel":"late"};
 const RL_F=[["stt","STT","text"],["name","Tên chi nhánh","text"],["addr","Địa chỉ","text"],["region","Khu vực / Tỉnh","text"],["area","Diện tích sàn (m2)","number"],
   ["biz","Loại hình kinh doanh","text"],["batch","Đợt","sel",["","Đợt 1","Đợt 2","Đợt 3","Đợt 4","Đợt 5"]],["expand","Thi công mở rộng","sel",["","Có","Không"]],["reno","Nội dung cải tạo","area"],["current","Hiện trạng","area"],
