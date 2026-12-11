@@ -1069,7 +1069,7 @@ body.locked #app,body.locked .shell{visibility:hidden}
 .kr-sheet tbody tr:last-child td{border-bottom:0}.kr-sheet tr.cur td{background:#EEF8F2}
 .kr-wk b{font-size:14.5px;white-space:nowrap}.kr-wk small,.kr-kpi small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
 .kr-list{display:flex;flex-direction:column;gap:4px}.kr-list a{color:var(--ink);text-decoration:none;line-height:1.35}.kr-list a:hover{text-decoration:underline}
-.kr-list .d{display:inline-block;min-width:42px;color:var(--muted);font-variant-numeric:tabular-nums}.kr-none{color:var(--muted)}.kr-tag{display:inline-block;font-size:10.5px;font-weight:700;color:var(--run);background:var(--run-soft);border-radius:999px;padding:0 7px;margin-left:4px;vertical-align:1px}.rl-k small{font-size:11.5px;color:var(--muted)}
+.kr-list .d{display:inline-block;min-width:42px;color:var(--muted);font-variant-numeric:tabular-nums}.kr-none{color:var(--muted)}.kr-range{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.kr-range .in{width:auto;min-width:0;padding:7px 10px}.kr-tag{display:inline-block;font-size:10.5px;font-weight:700;color:var(--run);background:var(--run-soft);border-radius:999px;padding:0 7px;margin-left:4px;vertical-align:1px}.rl-k small{font-size:11.5px;color:var(--muted)}
 .rl-k span{font-size:12.5px;color:var(--muted);font-weight:600}.rl-k b{font-size:26px;font-weight:700;letter-spacing:-.02em}
 .rl-k.k-ok{border-top-color:var(--ok)}.rl-k.k-run{border-top-color:var(--run)}.rl-k.k-hold{border-top-color:var(--hold)}.rl-k.k-late{border-top-color:var(--late)}
 .rl-tbl table{min-width:1250px}.rl-tbl td{vertical-align:middle;font-size:13px}.rl-tbl td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
@@ -2146,6 +2146,7 @@ app.addEventListener("change",e=>{
     saveStore(id,patch);return;
   }
   if(el.id==="actPic"){S.actPic=el.value;render();return;}
+  if(el.id==="kpiFrom"||el.id==="kpiTo"){S[el.id]=el.value;if(S.kpiFrom&&S.kpiTo&&S.kpiFrom>S.kpiTo){const x=S.kpiFrom;S.kpiFrom=S.kpiTo;S.kpiTo=x;}render();return;}
   if(el.id==="importJson"&&el.files&&el.files[0]){importJson(el.files[0]);el.value="";return;}
   if(el.dataset.tp!=null){const t=S.cfgDraft.templates[+el.dataset.tp][el.dataset.tl][+el.dataset.ti],f=el.dataset.f;t[f]=f==="start"||f==="offset"?-Math.abs(Number(el.value)||0):f==="days"?Math.max(1,Number(el.value)||1):el.value;return;}
   if(el.dataset.kpi!=null){S.cfgDraft.kpi=S.cfgDraft.kpi||{...kpiCfg()};S.cfgDraft.kpi[el.dataset.kpi]=Math.max(1,Math.round(Number(el.value)||1));return;}
@@ -2184,7 +2185,8 @@ app.addEventListener("click",e=>{
   if(t.id==="rlCsv"){rlCsv();return;}
   if(t.dataset.rlf!=null){S.rlF=t.dataset.rlf;render();return;}
   if(t.dataset.rlb!=null){S.rlB=t.dataset.rlb;render();return;}
-  if(t.dataset.kpiy!=null){S.kpiY=t.dataset.kpiy;render();return;}
+  if(t.dataset.kpiy!=null){S.kpiY=t.dataset.kpiy;S.kpiFrom=S.kpiTo="";render();return;}
+  if(t.id==="kpiClr"){S.kpiFrom=S.kpiTo="";render();return;}
   if(t.id==="kpiCsv"){kpiCsv();return;}
   if(t.dataset.rlsort){const k=t.dataset.rlsort,c=S.rlSort||["stt",1];S.rlSort=[k,c[0]===k?-c[1]:1];render();return;}
   if(t.id==="schedCopy"){const ta=document.getElementById("schedTxt");const v=ta?ta.value:"";(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast("Đã sao chép nội dung cập nhật lịch"),()=>{ta.select();document.execCommand("copy");toast("Đã sao chép nội dung cập nhật lịch");});return;}
@@ -2353,40 +2355,42 @@ function weekKpi(all,wS){
   const rl=all.filter(c=>live(c)&&buildOf(c.st)==="Relayout"&&inW(c.st.openDate)).sort(by("openDate"));
   return {wS,wE,nn,kt,rl,K,pass:kt.length>=K.open||rl.length>=K.relayout,...isoWeek(wS)};
 }
-function kpiWeeks(all,year){
-  const T=today(),cur=monOf(T),ds=[];
-  all.forEach(c=>{if(isHoan(c.st)||isTL(c.st))return;[c.st.handover,c.st.openDate].forEach(d=>{if(d&&d.slice(0,4)===String(year))ds.push(d);});});
-  let a=ds.length?monOf(ds.reduce((x,y)=>x<y?x:y)):cur,b=ds.length?monOf(ds.reduce((x,y)=>x>y?x:y)):cur;
-  if(String(year)===T.slice(0,4)){if(cur<a)a=cur;if(cur>b)b=cur;}
-  const out=[];for(let w=a;w<=b&&out.length<60;w=addDays(w,7))out.push(weekKpi(all,w));return out;
+function kpiWeeks(all,year,from,to){
+  const T=today(),cur=monOf(T),ds=[],da=[];
+  all.forEach(c=>{if(isHoan(c.st)||isTL(c.st))return;[c.st.openDate].forEach(d=>{if(!d)return;da.push(d);if(d.slice(0,4)===String(year))ds.push(d);});});
+  const mn=x=>x.reduce((p,q)=>p<q?p:q),mx=x=>x.reduce((p,q)=>p>q?p:q);
+  let a,b;
+  if(from||to){a=monOf(from||(da.length?mn(da):T));b=monOf(to||mx(da.concat([T])));}
+  else{a=ds.length?monOf(mn(ds)):cur;b=ds.length?monOf(mx(ds)):cur;if(String(year)===T.slice(0,4)){if(cur<a)a=cur;if(cur>b)b=cur;}}
+  const out=[];for(let w=a;w<=b&&out.length<120;w=addDays(w,7))out.push(weekKpi(all,w));return out;
 }
 function kpiState(w,T){if(w.wS>T)return w.pass?["na","Dự kiến đạt"]:["na","Chưa đến"];if(w.pass)return ["ok","Đạt"];return w.wE>=T?["run","Đang diễn ra"]:["late","Không đạt"];}
 function kpiWhy(w){const K=w.K;return w.kt.length>=K.open?w.kt.length+"/"+K.open+" căn khai trương":w.kt.length+"/"+K.open+" khai trương · "+w.rl.length+"/"+K.relayout+" relayout";}
 function viewKpiReport(){
   const all=allCalc(),T=today(),cur=monOf(T),K=kpiCfg();
-  const ys=[...new Set(all.flatMap(c=>[c.st.handover,c.st.openDate]).filter(Boolean).map(d=>d.slice(0,4)).concat([T.slice(0,4)]))].sort();
+  const ys=[...new Set(all.flatMap(c=>[c.st.openDate]).filter(Boolean).map(d=>d.slice(0,4)).concat([T.slice(0,4)]))].sort();
   const y=S.kpiY&&ys.includes(S.kpiY)?S.kpiY:T.slice(0,4);
-  const W=kpiWeeks(all,y),past=W.filter(w=>w.wE<T),okN=past.filter(w=>w.pass).length,cw=W.find(w=>w.wS===cur);
+  const fr=S.kpiFrom||"",to=S.kpiTo||"",rng=!!(fr||to);
+  const W=kpiWeeks(all,y,fr,to),past=W.filter(w=>w.wE<T),okN=past.filter(w=>w.pass).length,cw=weekKpi(all,cur);
   const sum=k=>W.reduce((a,w)=>a+w[k].length,0);
   const L=(arr,f)=>arr.length?`<div class="kr-list">${arr.map(c=>`<a href="#cn-${esc(c.st.id)}"><span class="d">${fd(c.st[f])}</span>${esc(c.st.name||"(chưa đặt tên)")}${buildOf(c.st)==="Relayout"?` <span class="kr-tag">Relayout</span>`:""}</a>`).join("")}</div>`:`<span class="kr-none">—</span>`;
   const KR=w=>w.kt.concat(w.rl).sort((a,b)=>String(a.st.openDate).localeCompare(String(b.st.openDate))||String(a.st.name||"").localeCompare(String(b.st.name||""),"vi"));
   let h=`<div class="ph"><div><span class="eb">Báo cáo</span><h1>Báo cáo KPI tuần</h1><p>Mỗi tuần cần ít nhất ${K.open} căn khai trương; nếu không đủ thì cần ít nhất ${K.relayout} căn relayout khai trương. Tuần tính từ Thứ Hai đến Chủ nhật, ngày lấy theo Lịch khai trương.</p></div>
-    <div class="right">${ys.length>1?`<div class="seg-f" role="group" aria-label="Chọn năm">${ys.map(v=>`<button type="button" data-kpiy="${v}" aria-pressed="${v===y}">${v}</button>`).join("")}</div>`:""}<button class="btn" type="button" id="kpiCsv">${ic("dl")}Xuất CSV</button></div></div>`;
-  h+=`<div class="rl-kpis kr-k4">
+    <div class="right">${ys.length>1?`<div class="seg-f" role="group" aria-label="Chọn năm">${ys.map(v=>`<button type="button" data-kpiy="${v}" aria-pressed="${!rng&&v===y}">${v}</button>`).join("")}</div>`:""}<div class="kr-range"><label class="sr" for="kpiFrom">Từ ngày</label><input class="in" type="date" id="kpiFrom" value="${esc(fr)}" title="Từ ngày"><span class="muted">→</span><label class="sr" for="kpiTo">Đến ngày</label><input class="in" type="date" id="kpiTo" value="${esc(to)}" title="Đến ngày">${rng?`<button class="btn sm" type="button" id="kpiClr">${ic("x")}Bỏ lọc ngày</button>`:""}</div><button class="btn" type="button" id="kpiCsv">${ic("dl")}Xuất CSV</button></div></div>`;
+  h+=`<div class="rl-kpis rl-k3">
     <div class="rl-k k-${past.length&&okN<past.length?"late":"ok"}"><span>Tuần đạt KPI (đã kết thúc)</span><b>${okN}/${past.length}</b><small>${past.length?Math.round(okN/past.length*100)+"% số tuần":"Chưa có tuần nào kết thúc"}</small></div>
     <div class="rl-k k-run"><span>Tuần này (${fd(cur)}–${fd(addDays(cur,6))})</span><b>${cw?cw.kt.length:0}<small style="font-size:14px">/${K.open}</small></b><small>${cw?(cw.pass?"Đã đạt KPI":"Relayout "+cw.rl.length+"/"+K.relayout):"Không thuộc năm đang xem"}</small></div>
-    <div class="rl-k k-ok"><span>Khai trương năm ${y}</span><b>${sum("kt")}</b><small>+ ${sum("rl")} căn relayout khai trương</small></div>
-    <div class="rl-k k-hold"><span>Nhận nhà năm ${y}</span><b>${sum("nn")}</b><small>căn</small></div></div>`;
-  h+=`<section class="sec" style="margin-top:18px"><div class="kr-sheet"><table><thead><tr><th scope="col" style="width:86px">Tuần</th><th scope="col" style="width:190px">Từ ngày – Đến ngày</th><th scope="col">Nhận nhà</th><th scope="col">Khai trương (gồm relayout)</th><th scope="col" style="width:170px">KPI</th></tr></thead><tbody>${W.map(w=>{const s=kpiState(w,T);
-      return `<tr class="${w.wS===cur?"cur":""}"><td class="kr-wk"><b>Tuần ${w.w}</b><small>${w.y}${w.wS===cur?" · tuần này":""}</small></td><td>${fdy(w.wS)} – ${fdy(w.wE)}</td><td>${L(w.nn,"handover")}</td><td>${L(KR(w),"openDate")}</td><td class="kr-kpi">${pill(s[0],s[1])}<small>${esc(kpiWhy(w))}</small></td></tr>`;}).join("")}</tbody></table></div></section>`;
+    <div class="rl-k k-ok"><span>Khai trương ${rng?"trong khoảng lọc":"năm "+y}</span><b>${sum("kt")}</b><small>+ ${sum("rl")} căn relayout khai trương</small></div></div>`;
+  h+=`<section class="sec" style="margin-top:18px"><div class="kr-sheet"><table><thead><tr><th scope="col" style="width:86px">Tuần</th><th scope="col" style="width:190px">Từ ngày – Đến ngày</th><th scope="col">Khai trương (gồm relayout)</th><th scope="col" style="width:170px">KPI</th></tr></thead><tbody>${W.map(w=>{const s=kpiState(w,T);
+      return `<tr class="${w.wS===cur?"cur":""}"><td class="kr-wk"><b>Tuần ${w.w}</b><small>${w.y}${w.wS===cur?" · tuần này":""}</small></td><td>${fdy(w.wS)} – ${fdy(w.wE)}</td><td>${L(KR(w),"openDate")}</td><td class="kr-kpi">${pill(s[0],s[1])}<small>${esc(kpiWhy(w))}</small></td></tr>`;}).join("")}</tbody></table></div></section>`;
   return h;
 }
 function kpiCsv(){
   const all=allCalc(),T=today(),y=S.kpiY||T.slice(0,4),nm=(a,f)=>a.map(c=>fd(c.st[f])+" "+(c.st.name||"")).join("; ");
-  const rows=[["Tuần","Năm","Từ ngày","Đến ngày","Nhận nhà","Khai trương (gồm relayout)","Số căn khai trương","Số căn relayout","KPI"]];
-  kpiWeeks(all,y).forEach(w=>rows.push([w.w,w.y,fdy(w.wS),fdy(w.wE),nm(w.nn,"handover"),w.kt.concat(w.rl).sort((a,b)=>String(a.st.openDate).localeCompare(String(b.st.openDate))).map(c=>fd(c.st.openDate)+" "+(c.st.name||"")+(buildOf(c.st)==="Relayout"?" (Relayout)":"")).join("; "),w.kt.length,w.rl.length,kpiState(w,T)[1]]));
+  const rows=[["Tuần","Năm","Từ ngày","Đến ngày","Khai trương (gồm relayout)","Số căn khai trương","Số căn relayout","KPI"]];
+  kpiWeeks(all,y,S.kpiFrom||"",S.kpiTo||"").forEach(w=>rows.push([w.w,w.y,fdy(w.wS),fdy(w.wE),w.kt.concat(w.rl).sort((a,b)=>String(a.st.openDate).localeCompare(String(b.st.openDate))).map(c=>fd(c.st.openDate)+" "+(c.st.name||"")+(buildOf(c.st)==="Relayout"?" (Relayout)":"")).join("; "),w.kt.length,w.rl.length,kpiState(w,T)[1]]));
   const csv="﻿"+rows.map(r=>r.map(v=>{v=String(v??"");return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",")).join("\r\n");
-  download("bao-cao-kpi-"+y+".csv",csv,"text/csv;charset=utf-8");
+  download("bao-cao-kpi-"+(S.kpiFrom||S.kpiTo?(S.kpiFrom||"")+"_"+(S.kpiTo||""):y)+".csv",csv,"text/csv;charset=utf-8");
 }
 function rlCsv(){const rows=[RL_F.map(f=>f[1])];rlItems().sort((a,b)=>String(a.stt).localeCompare(String(b.stt),"vi",{numeric:true})).forEach(x=>rows.push(RL_F.map(([k,,t])=>t==="date"&&x[k]?fdy(x[k]):x[k]??"")));
   const csv="﻿"+rows.map(r=>r.map(v=>{v=String(v??"");return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",")).join("\r\n");download("ke-hoach-relayout-"+today()+".csv",csv,"text/csv;charset=utf-8");}
