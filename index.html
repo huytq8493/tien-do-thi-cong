@@ -66,6 +66,9 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .sync i{width:8px;height:8px;border-radius:50%;background:#7C8A83;flex:none}
 .sync.live i{background:#4CD08F;box-shadow:0 0 0 3px rgba(76,208,143,.18)} .sync.off i{background:#E2574A}
 .today-lbl{font-size:12px;color:var(--brand-muted)}
+.sf-row{display:flex;align-items:center;gap:8px;min-width:0}.sf-row .sync{flex:1;min-width:0}
+.cfg-ico{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:7px;color:#8A94A6;opacity:.6;text-decoration:none;transition:opacity .15s,background .15s}.cfg-ico svg.i{width:15px;height:15px}.cfg-ico:hover,.cfg-ico:focus-visible{opacity:1;background:rgba(127,127,127,.14)}.cfg-ico[aria-current="page"]{opacity:1;color:var(--accent)}
+.cfg-ico.m{color:inherit;width:30px;height:30px}.cfg-ico.m svg.i{width:17px;height:17px}
 
 .mtop{display:none}
 .tabbar{display:none}
@@ -80,7 +83,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
   .mtop .logo{padding:0;flex:1;min-width:0}.mtop .logo-mark{width:30px;height:30px;font-size:11.5px}
   .mtop .sync span{display:none}
   .content{padding:16px max(16px,env(safe-area-inset-right,0px)) calc(86px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-  .tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
     padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
   .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);text-decoration:none;padding:5px 2px;border-radius:9px;position:relative;font-weight:500}
   .tabbar a[aria-current="page"]{color:var(--accent)}
@@ -1112,10 +1115,10 @@ body.locked #app,body.locked .shell{visibility:hidden}
     <div class="logo"><div class="logo-mark">HSK</div><div><b>Thi công chi nhánh</b><small>Vận hành bảo trì</small></div></div>
     <nav class="nav" id="nav"></nav>
     <button class="btn ghost-dark add" id="addStore" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Thêm chi nhánh</button>
-    <div class="side-foot"><button hidden class="btn ghost-dark sm" type="button" id="meBtn" style="justify-content:flex-start;overflow:hidden;text-overflow:ellipsis"></button><span class="today-lbl" id="todayLbl"></span><span class="sync" id="sync"><i></i><span>Đang kết nối…</span></span></div>
+    <div class="side-foot"><button hidden class="btn ghost-dark sm" type="button" id="meBtn" style="justify-content:flex-start;overflow:hidden;text-overflow:ellipsis"></button><span class="today-lbl" id="todayLbl"></span><div class="sf-row"><span class="sync" id="sync"><i></i><span>Đang kết nối…</span></span><a class="cfg-ico" href="#cau-hinh" title="Cấu hình" aria-label="Cấu hình"></a></div></div>
   </aside>
   <div class="mtop"><div class="logo"><div class="logo-mark">HSK</div><div><b>Thi công chi nhánh</b></div></div>
-    <span class="sync" id="sync2"><i></i><span></span></span>
+    <span class="sync" id="sync2"><i></i><span></span></span><a class="cfg-ico m" href="#cau-hinh" title="Cấu hình" aria-label="Cấu hình"></a>
     <button class="btn ghost-dark sm" id="addStore2" type="button" aria-label="Thêm chi nhánh"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Thêm</button></div>
   <div class="content"><main class="page" id="app">
     <div class="panel" style="padding:24px;display:grid;gap:12px"><div class="skel" style="width:40%"></div><div class="skel" style="width:70%"></div><div class="skel" style="width:55%"></div></div>
@@ -1383,7 +1386,8 @@ function render(){
 function renderNav(){
   const all=S.ready.stores?allCalc():[]; const late=S.ready.stores?actions(all).filter(a=>a.kind==="late").length:0;
   const cur=S.view==="cn"?"tong-quan":S.view;
-  const t=[["tong-quan","Tổng quan","grid",all.filter(c=>c.sk==="run").length,false],["cap-nhat-lich","Lịch khai trương","cal",0,false],["bao-cao-kpi","Báo cáo KPI","flag",0,false],["lich","Lịch tiến độ","chart",0,false],["relayout","Kế hoạch relayout","store",0,false],["cau-hinh","Cấu hình","cog",0,false]];
+  const t=[["tong-quan","Tổng quan","grid",all.filter(c=>c.sk==="run").length,false],["cap-nhat-lich","Lịch khai trương","cal",0,false],["bao-cao-kpi","Báo cáo KPI","flag",0,false],["lich","Lịch tiến độ","chart",0,false],["relayout","Kế hoạch relayout","store",0,false]];
+  document.querySelectorAll(".cfg-ico").forEach(a=>{if(!a.firstChild)a.innerHTML=ic("cog");if(cur==="cau-hinh")a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
   document.getElementById("nav").innerHTML=t.map(([k,l,i,n,hot])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${ic(i)}${l}${n?`<span class="cnt ${hot?"hot":""}">${n}</span>`:""}</a>`).join("");
   document.getElementById("tabbar").innerHTML=t.map(([k,l,i,n,hot])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${ic(i)}<span>${l.replace("Việc cần xử lý","Cần xử lý").replace("Lịch tiến độ","Lịch").replace("Lịch khai trương","Khai trương").replace("Kế hoạch relayout","Relayout").replace("Báo cáo KPI","KPI")}</span>${hot&&n?`<span class="dot">${n}</span>`:""}</a>`).join("");
 }
