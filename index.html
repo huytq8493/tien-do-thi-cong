@@ -431,6 +431,10 @@ tfoot td{font-size:12px;color:var(--muted);background:var(--sunk)!important;bord
 .more{font-size:11.5px;color:var(--muted);background:none;border:0;padding:0 6px;cursor:pointer;text-align:left}
 .cal-legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 2px 0}
 .cal-legend .ev{width:auto;cursor:default;pointer-events:none}
+.cal .ev[data-evk]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.ev-dragging{opacity:.35}
+.ev-ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.95;box-shadow:0 10px 24px -6px rgba(16,24,40,.35);transform:rotate(-2deg)}
+.cal .day.drop{background:#E7F4EE!important;box-shadow:inset 0 0 0 2px #1E7145}body.cal-grab,body.cal-grab *{cursor:grabbing!important;user-select:none}
+.cal-hint{color:var(--accent);font-weight:600}
 .agenda{margin-top:18px}
 .ag-day{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .ag-day:last-child{border-bottom:0}
@@ -2584,7 +2588,7 @@ function calEvents(){
 }
 function evTitle(e){const st=e.c.st;return [st.name,typeLabel(st),(e.k==="kt"?ktL(st)+" ":"Nhận nhà ")+fdy(e.d)+(e.k==="ho"&&e.d>today()?" (dự kiến)":""),st.openDate&&e.k==="ho"?"KT "+fd(st.openDate):"",st.hold?"Tạm hoãn":"",st.sched&&st.sched.reason?"Đổi lịch: "+st.sched.reason:(st.note?String(st.note).split(" · ")[0]:"")].filter(Boolean).join("\n");}
 const EVS={da:["✓","Đã xong"],dang:["●","Đang triển khai"],se:["○","Sắp tới"],vuong:["⚠","Còn vướng"]};
-function evChip(e){return `<button type="button" class="ev ${e.cls}${e.chg?" chg":""}" data-go="${esc(e.c.st.id)}" title="${esc(EVS[e.s][1]+"\n"+evTitle(e))}"><i>${EVS[e.s][0]} ${e.k==="kt"?(isTL(e.c.st)?"TL":"KT"):"NN"}</i><span>${esc(e.c.st.name||"(chưa đặt tên)")}</span></button>`;}
+function evChip(e){return `<button type="button" class="ev ${e.cls}${e.chg?" chg":""}" data-go="${esc(e.c.st.id)}"${S.canWrite?` data-evk="${e.k==="kt"?"openDate":"handover"}" data-evd="${esc(e.d)}"`:""} title="${esc(EVS[e.s][1]+"\n"+evTitle(e)+(S.canWrite?"\nKéo sang ngày khác để đổi lịch":""))}"><i>${EVS[e.s][0]} ${e.k==="kt"?(isTL(e.c.st)?"TL":"KT"):"NN"}</i><span>${esc(e.c.st.name||"(chưa đặt tên)")}</span></button>`;}
 function viewCalendar(){
   const T=today();const m=S.calM||T.slice(0,7);const [y,mo]=m.split("-").map(Number);
   const first=new Date(Date.UTC(y,mo-1,1)),startDow=(first.getUTCDay()+6)%7;
@@ -2597,8 +2601,8 @@ function viewCalendar(){
     <div class="right"><span class="cal-cnt">${["da","dang","se","vuong"].map(k=>`<span class="ev s-${k}"><i>${EVS[k][0]}</i><span>${EVS[k][1]} ${evs.filter(e=>e.d>=start&&e.d<addDays(start,weeks*7)&&e.s===k).length}</span></span>`).join("")}</span><button class="btn sm" type="button" data-calm="0">Hôm nay</button></div></div>`;
   h+=`<div class="cal">${WDS.map(d=>`<div class="dow">${d}</div>`).join("")}`;
   for(let i=0;i<weeks*7;i++){const d=addDays(start,i),list=byDay[d]||[],key="cal-"+d,open=S.open.has(key),shown=open?list:list.slice(0,3);
-    h+=`<div class="day ${d.slice(0,7)!==m?"out":""} ${d===T?"today":""} ${i%7>=5?"wk":""}"><div class="dn"><b>${Number(d.slice(8))}</b></div>${shown.map(evChip).join("")}${list.length>3?`<button class="more" type="button" data-toggle="${key}">${open?"Thu gọn":"+"+(list.length-3)+" nữa"}</button>`:""}</div>`;}
-  h+=`</div><div class="cal-legend"><span class="ev s-da"><i>✓</i>Đã xong (đã qua ngày)</span><span class="ev s-dang"><i>●</i>Đang triển khai (đã nhận nhà, đang thi công)</span><span class="ev s-se"><i>○</i>Sắp tới (theo kế hoạch)</span><span class="ev s-vuong"><i>⚠</i>Còn vướng (căn đang tạm hoãn, kể cả mốc đã qua)</span><span class="muted">NN = nhận nhà · KT = khai trương · TL = trả mặt bằng (thanh lý)</span><span class="ev s-se chg"><i>○</i>Chấm cam: đổi lịch trong 7 ngày</span></div>`;
+    h+=`<div class="day ${d.slice(0,7)!==m?"out":""} ${d===T?"today":""} ${i%7>=5?"wk":""}" data-day="${d}"><div class="dn"><b>${Number(d.slice(8))}</b></div>${shown.map(evChip).join("")}${list.length>3?`<button class="more" type="button" data-toggle="${key}">${open?"Thu gọn":"+"+(list.length-3)+" nữa"}</button>`:""}</div>`;}
+  h+=`</div><div class="cal-legend"><span class="ev s-da"><i>✓</i>Đã xong (đã qua ngày)</span><span class="ev s-dang"><i>●</i>Đang triển khai (đã nhận nhà, đang thi công)</span><span class="ev s-se"><i>○</i>Sắp tới (theo kế hoạch)</span><span class="ev s-vuong"><i>⚠</i>Còn vướng (căn đang tạm hoãn, kể cả mốc đã qua)</span><span class="muted">NN = nhận nhà · KT = khai trương · TL = trả mặt bằng (thanh lý)</span><span class="ev s-se chg"><i>○</i>Chấm cam: đổi lịch trong 7 ngày</span>${S.canWrite?`<span class="cal-hint">Kéo thả NN / KT sang ngày khác để đổi lịch — trang sẽ hỏi ghi chú lý do</span>`:""}</div>`;
   const days=[...new Set(inMonth.map(e=>e.d))].sort();
   h+=`<div class="sec agenda"><div class="sec-h"><h2>Chi tiết trong tháng</h2><span class="sub">bấm vào căn để mở trang chi tiết</span></div>`;
   h+=days.length?`<div class="panel">${days.map(d=>{const w=WDS[(new Date(toT(d)).getUTCDay()+6)%7];return `<div class="ag-day"><div class="ag-date ${d===T?"today":""}"><b>${fd(d)}</b><span>${w==="CN"?"Chủ nhật":"Thứ "+(Number(w.slice(1)))}${d===T?" · hôm nay":""}</span></div><div class="ag-list">${byDay[d].filter(e=>e.d.slice(0,7)===m).map(e=>{const st=e.c.st,info=st.sched&&st.sched.reason?"Đổi lịch: "+st.sched.reason:(st.note?String(st.note).split(" · ")[0]:"");
@@ -2631,6 +2635,23 @@ function askReason(id,k,old,v){
   bg.querySelector("#mdlNo").onclick=close;bg.querySelector("#mdlOk").onclick=ok;
   bg.addEventListener("click",e=>{if(e.target===bg)close();});
 }
+/* ---------- lịch tháng: kéo thả NN/KT sang ngày khác ---------- */
+let calDragT=0;
+document.addEventListener("click",e=>{if(Date.now()-calDragT<400&&e.target.closest&&e.target.closest(".cal")){e.preventDefault();e.stopPropagation();}},true);
+app.addEventListener("pointerdown",e=>{
+  const chip=e.target.closest(".cal .ev[data-evk]");if(!chip||e.button>0||!S.canWrite)return;
+  const id=chip.dataset.go,k=chip.dataset.evk,old=chip.dataset.evd,sx=e.clientX,sy=e.clientY;let ghost=null,tgt=null;
+  const clr=()=>document.querySelectorAll(".cal .day.drop").forEach(x=>x.classList.remove("drop"));
+  const mv=ev=>{
+    if(!ghost){if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)<6)return;ghost=chip.cloneNode(true);ghost.classList.add("ev-ghost");ghost.removeAttribute("data-go");ghost.style.width=Math.max(chip.offsetWidth,140)+"px";document.body.appendChild(ghost);chip.classList.add("ev-dragging");document.body.classList.add("cal-grab");}
+    ev.preventDefault();ghost.style.left=(ev.clientX+10)+"px";ghost.style.top=(ev.clientY+10)+"px";
+    const el=document.elementFromPoint(ev.clientX,ev.clientY),d=el&&el.closest(".cal .day[data-day]");clr();tgt=d&&d.dataset.day!==old?d.dataset.day:null;if(tgt)d.classList.add("drop");
+    if(ev.clientY<60)window.scrollBy(0,-12);else if(ev.clientY>innerHeight-60)window.scrollBy(0,12);};
+  const up=ev=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);
+    clr();chip.classList.remove("ev-dragging");document.body.classList.remove("cal-grab");
+    if(ghost){ghost.remove();calDragT=Date.now();if(ev.type==="pointerup"&&tgt)askReason(id,k,old,tgt);}};
+  document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
+});
 /* ---------- tổng hợp cập nhật lịch khai trương ---------- */
 function schedText(){
   const T=today(),all=allCalc().filter(c=>!c.opened&&!c.st.hold&&!isTL(c.st));
