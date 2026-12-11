@@ -1069,7 +1069,7 @@ body.locked #app,body.locked .shell{visibility:hidden}
 .kr-sheet tbody tr:last-child td{border-bottom:0}.kr-sheet tr.cur td{background:#EEF8F2}
 .kr-wk b{font-size:14.5px;white-space:nowrap}.kr-wk small,.kr-kpi small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
 .kr-list{display:flex;flex-direction:column;gap:4px}.kr-list a{color:var(--ink);text-decoration:none;line-height:1.35}.kr-list a:hover{text-decoration:underline}
-.kr-list .d{display:inline-block;min-width:42px;color:var(--muted);font-variant-numeric:tabular-nums}.kr-none{color:var(--muted)}.rl-k small{font-size:11.5px;color:var(--muted)}
+.kr-list .d{display:inline-block;min-width:42px;color:var(--muted);font-variant-numeric:tabular-nums}.kr-none{color:var(--muted)}.kr-tag{display:inline-block;font-size:10.5px;font-weight:700;color:var(--run);background:var(--run-soft);border-radius:999px;padding:0 7px;margin-left:4px;vertical-align:1px}.rl-k small{font-size:11.5px;color:var(--muted)}
 .rl-k span{font-size:12.5px;color:var(--muted);font-weight:600}.rl-k b{font-size:26px;font-weight:700;letter-spacing:-.02em}
 .rl-k.k-ok{border-top-color:var(--ok)}.rl-k.k-run{border-top-color:var(--run)}.rl-k.k-hold{border-top-color:var(--hold)}.rl-k.k-late{border-top-color:var(--late)}
 .rl-tbl table{min-width:1250px}.rl-tbl td{vertical-align:middle;font-size:13px}.rl-tbl td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
@@ -2368,7 +2368,8 @@ function viewKpiReport(){
   const y=S.kpiY&&ys.includes(S.kpiY)?S.kpiY:T.slice(0,4);
   const W=kpiWeeks(all,y),past=W.filter(w=>w.wE<T),okN=past.filter(w=>w.pass).length,cw=W.find(w=>w.wS===cur);
   const sum=k=>W.reduce((a,w)=>a+w[k].length,0);
-  const L=(arr,f)=>arr.length?`<div class="kr-list">${arr.map(c=>`<a href="#cn-${esc(c.st.id)}"><span class="d">${fd(c.st[f])}</span>${esc(c.st.name||"(chưa đặt tên)")}</a>`).join("")}</div>`:`<span class="kr-none">—</span>`;
+  const L=(arr,f)=>arr.length?`<div class="kr-list">${arr.map(c=>`<a href="#cn-${esc(c.st.id)}"><span class="d">${fd(c.st[f])}</span>${esc(c.st.name||"(chưa đặt tên)")}${buildOf(c.st)==="Relayout"?` <span class="kr-tag">Relayout</span>`:""}</a>`).join("")}</div>`:`<span class="kr-none">—</span>`;
+  const KR=w=>w.kt.concat(w.rl).sort((a,b)=>String(a.st.openDate).localeCompare(String(b.st.openDate))||String(a.st.name||"").localeCompare(String(b.st.name||""),"vi"));
   let h=`<div class="ph"><div><span class="eb">Báo cáo</span><h1>Báo cáo KPI tuần</h1><p>Mỗi tuần cần ít nhất ${K.open} căn khai trương; nếu không đủ thì cần ít nhất ${K.relayout} căn relayout khai trương. Tuần tính từ Thứ Hai đến Chủ nhật, ngày lấy theo Lịch khai trương.</p></div>
     <div class="right">${ys.length>1?`<div class="seg-f" role="group" aria-label="Chọn năm">${ys.map(v=>`<button type="button" data-kpiy="${v}" aria-pressed="${v===y}">${v}</button>`).join("")}</div>`:""}<button class="btn" type="button" id="kpiCsv">${ic("dl")}Xuất CSV</button></div></div>`;
   h+=`<div class="rl-kpis kr-k4">
@@ -2376,14 +2377,14 @@ function viewKpiReport(){
     <div class="rl-k k-run"><span>Tuần này (${fd(cur)}–${fd(addDays(cur,6))})</span><b>${cw?cw.kt.length:0}<small style="font-size:14px">/${K.open}</small></b><small>${cw?(cw.pass?"Đã đạt KPI":"Relayout "+cw.rl.length+"/"+K.relayout):"Không thuộc năm đang xem"}</small></div>
     <div class="rl-k k-ok"><span>Khai trương năm ${y}</span><b>${sum("kt")}</b><small>+ ${sum("rl")} căn relayout khai trương</small></div>
     <div class="rl-k k-hold"><span>Nhận nhà năm ${y}</span><b>${sum("nn")}</b><small>căn</small></div></div>`;
-  h+=`<section class="sec" style="margin-top:18px"><div class="kr-sheet"><table><thead><tr><th scope="col" style="width:86px">Tuần</th><th scope="col" style="width:190px">Từ ngày – Đến ngày</th><th scope="col">Nhận nhà</th><th scope="col">Khai trương</th><th scope="col">Relayout khai trương</th><th scope="col" style="width:170px">KPI</th></tr></thead><tbody>${W.map(w=>{const s=kpiState(w,T);
-      return `<tr class="${w.wS===cur?"cur":""}"><td class="kr-wk"><b>Tuần ${w.w}</b><small>${w.y}${w.wS===cur?" · tuần này":""}</small></td><td>${fdy(w.wS)} – ${fdy(w.wE)}</td><td>${L(w.nn,"handover")}</td><td>${L(w.kt,"openDate")}</td><td>${L(w.rl,"openDate")}</td><td class="kr-kpi">${pill(s[0],s[1])}<small>${esc(kpiWhy(w))}</small></td></tr>`;}).join("")}</tbody></table></div></section>`;
+  h+=`<section class="sec" style="margin-top:18px"><div class="kr-sheet"><table><thead><tr><th scope="col" style="width:86px">Tuần</th><th scope="col" style="width:190px">Từ ngày – Đến ngày</th><th scope="col">Nhận nhà</th><th scope="col">Khai trương (gồm relayout)</th><th scope="col" style="width:170px">KPI</th></tr></thead><tbody>${W.map(w=>{const s=kpiState(w,T);
+      return `<tr class="${w.wS===cur?"cur":""}"><td class="kr-wk"><b>Tuần ${w.w}</b><small>${w.y}${w.wS===cur?" · tuần này":""}</small></td><td>${fdy(w.wS)} – ${fdy(w.wE)}</td><td>${L(w.nn,"handover")}</td><td>${L(KR(w),"openDate")}</td><td class="kr-kpi">${pill(s[0],s[1])}<small>${esc(kpiWhy(w))}</small></td></tr>`;}).join("")}</tbody></table></div></section>`;
   return h;
 }
 function kpiCsv(){
   const all=allCalc(),T=today(),y=S.kpiY||T.slice(0,4),nm=(a,f)=>a.map(c=>fd(c.st[f])+" "+(c.st.name||"")).join("; ");
-  const rows=[["Tuần","Năm","Từ ngày","Đến ngày","Nhận nhà","Khai trương","Relayout khai trương","Số căn khai trương","Số căn relayout","KPI"]];
-  kpiWeeks(all,y).forEach(w=>rows.push([w.w,w.y,fdy(w.wS),fdy(w.wE),nm(w.nn,"handover"),nm(w.kt,"openDate"),nm(w.rl,"openDate"),w.kt.length,w.rl.length,kpiState(w,T)[1]]));
+  const rows=[["Tuần","Năm","Từ ngày","Đến ngày","Nhận nhà","Khai trương (gồm relayout)","Số căn khai trương","Số căn relayout","KPI"]];
+  kpiWeeks(all,y).forEach(w=>rows.push([w.w,w.y,fdy(w.wS),fdy(w.wE),nm(w.nn,"handover"),w.kt.concat(w.rl).sort((a,b)=>String(a.st.openDate).localeCompare(String(b.st.openDate))).map(c=>fd(c.st.openDate)+" "+(c.st.name||"")+(buildOf(c.st)==="Relayout"?" (Relayout)":"")).join("; "),w.kt.length,w.rl.length,kpiState(w,T)[1]]));
   const csv="﻿"+rows.map(r=>r.map(v=>{v=String(v??"");return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",")).join("\r\n");
   download("bao-cao-kpi-"+y+".csv",csv,"text/csv;charset=utf-8");
 }
