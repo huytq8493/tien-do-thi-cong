@@ -1075,9 +1075,6 @@ body.locked #app,body.locked .shell{visibility:hidden}
 .rl-sheet td b{font-weight:650}.rl-sheet td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
 .rl-sheet tbody tr:nth-child(even) td{background:#FAFCFB}
 .rl-row{cursor:pointer}.rl-row:hover td{background:#F8FAFB}
-.rl-drag{display:inline-flex;align-items:center;justify-content:center;width:22px;height:26px;margin:-4px 2px -4px -6px;vertical-align:middle;border-radius:5px;color:var(--muted);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:15px;line-height:1}.rl-drag:hover{background:#E6EFEA;color:#1E7145}
-.rl-dragging td{opacity:.4}.rl-drop-a td{box-shadow:inset 0 3px 0 #1E7145}.rl-drop-b td{box-shadow:inset 0 -3px 0 #1E7145}body.rl-grab,body.rl-grab *{cursor:grabbing!important;user-select:none}
-.rl-hint{font-size:12px;color:var(--muted);margin:0 0 8px 2px}
 .rl-link{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font-size:12px;font-weight:600}.rl-link svg.i{width:12px;height:12px}
 .pill.hold{background:var(--hold-soft);color:var(--hold)}
 .rl-sub{font-weight:500;color:var(--muted);font-size:11.5px}
@@ -2103,26 +2100,7 @@ async function importJson(file){
 }
 
 /* ---------- events ---------- */
-app.addEventListener("click",e=>{if(e.target.closest("a")||e.target.closest("[data-rldrag]"))return;const r=e.target.closest("[data-rledit]");if(r){e.preventDefault();rlForm(r.dataset.rledit);}});
-app.addEventListener("pointerdown",e=>{
-  const h=e.target.closest("[data-rldrag]");if(!h||e.button>0)return;
-  e.preventDefault();
-  const row=h.closest("tr"),tb=row.parentElement,id=h.dataset.rldrag;let tgt=null,after=false,moved=false;
-  row.classList.add("rl-dragging");document.body.classList.add("rl-grab");
-  const clr=()=>tb.querySelectorAll(".rl-drop-a,.rl-drop-b").forEach(x=>x.classList.remove("rl-drop-a","rl-drop-b"));
-  const mv=ev=>{moved=true;const el=document.elementFromPoint(ev.clientX,ev.clientY),r=el&&el.closest("tr.rl-row");clr();tgt=null;
-    if(r&&r!==row&&tb.contains(r)){const b=r.getBoundingClientRect();after=ev.clientY>b.top+b.height/2;tgt=r;r.classList.add(after?"rl-drop-b":"rl-drop-a");}
-    if(ev.clientY<70)window.scrollBy(0,-14);else if(ev.clientY>innerHeight-70)window.scrollBy(0,14);};
-  const up=ev=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);
-    row.classList.remove("rl-dragging");document.body.classList.remove("rl-grab");clr();
-    if(ev.type==="pointerup"&&moved&&tgt)rlMove(id,tgt.dataset.rledit,after);};
-  document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
-});
-app.addEventListener("keydown",e=>{
-  if(e.altKey&&(e.key==="ArrowUp"||e.key==="ArrowDown")&&e.target.classList&&e.target.classList.contains("rl-row")&&e.target.querySelector("[data-rldrag]")){
-    e.preventDefault();const r=e.target,o=e.key==="ArrowUp"?r.previousElementSibling:r.nextElementSibling;
-    if(o&&o.dataset.rledit){rlMove(r.dataset.rledit,o.dataset.rledit,e.key==="ArrowDown");rlFocusRow(r.dataset.rledit);}return;}
-});
+app.addEventListener("click",e=>{if(e.target.closest("a"))return;const r=e.target.closest("[data-rledit]");if(r){e.preventDefault();rlForm(r.dataset.rledit);}});
 app.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("rl-row"))rlForm(e.target.dataset.rledit);});
 app.addEventListener("toggle",e=>{if(e.target&&e.target.id==="secCd")S.secCOpen=e.target.open;},true);
 app.addEventListener("change",e=>{
@@ -2282,24 +2260,11 @@ const RL_F=[["stt","STT","text"],["name","Tên chi nhánh","text"],["addr","Đ�
   ["fashion","CN Fashion","sel",["","Có","Không"]],["fashionStatus","Tình trạng hoạt động Fashion","text"],["priority","Thứ tự ưu tiên","text"],
   ["layoutStatus","Tiến độ duyệt layout","sel",RL_LAYOUT],["layoutLink","Link layout","text"],["build","Xây dựng","sel",["","Có","Không"]],
   ["schedFrom","Lịch thi công — từ ngày","date"],["schedTo","Lịch thi công — đến ngày","date"],["status","Trạng thái","sel",RL_STATUS],["reopen","Ngày khai trương lại","date"],["note","Ghi chú","area"]];
-const RL_FORM=["name","addr","stt","area","biz","batch","expand","status","reno","current"];
+const RL_FORM=["name","addr","area","biz","batch","expand","status","reno","current"];
 function rlSt(x){return RL_STATUS.includes(x.status)?x.status:"Chờ duyệt";}
 function rlRec(){return DATA.stores[RL_ID];}
 function rlItems(){const r=rlRec();return r&&r.items?Object.entries(r.items).filter(([,x])=>x&&!x._del).map(([id,x])=>({id,...x})):[];}
 function rlEnsure(){if(!rlRec())commit({t:"create",store:{id:RL_ID,name:"⚙ Kế hoạch relayout (dữ liệu hệ thống — không xoá)",kind:"relayout",items:{}}},true);}
-function rlMove(id,tid,after){
-  if(!S.canWrite||!id||id===tid)return;
-  const n=v=>{const x=rlNum(v);return x===""?1e15:x;};
-  const all=rlItems().sort((a,b)=>(n(a.stt)-n(b.stt))||String(a.stt||"").localeCompare(String(b.stt||""),"vi",{numeric:true}));
-  const mv=all.find(x=>x.id===id);if(!mv)return;
-  const rest=all.filter(x=>x.id!==id);let k=rest.findIndex(x=>x.id===tid);if(k<0)return;if(after)k++;
-  rest.splice(k,0,mv);
-  const t=now(),items={};rest.forEach((x,i)=>{const s=String(i+1);if(String(x.stt||"")!==s)items[x.id]={stt:s,updatedAt:t};});
-  if(!Object.keys(items).length)return;
-  rlEnsure();commit({t:"patch",id:RL_ID,patch:{items}});
-  toast("Đã chuyển “"+(mv.name||"")+"” lên STT "+(rest.indexOf(mv)+1));
-}
-function rlFocusRow(id){setTimeout(()=>{const r=[...document.querySelectorAll("tr.rl-row")].find(x=>x.dataset.rledit===id);if(r)r.focus();},60);}
 function rlSave(id,patch){if(!S.canWrite)return;rlEnsure();commit({t:"patch",id:RL_ID,patch:{items:{[id]:{...patch,updatedAt:now()}}}});}
 function rlNum(v){if(v===""||v==null)return "";if(typeof v==="number")return v;let t=String(v).replace(/[^\d.,-]/g,"");if(t.includes(","))t=t.replace(/\./g,"").replace(",",".");else if(/^-?\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");const n=Number(t);return t===""||isNaN(n)?"":n;}
 function rlMoney(v){return v===""||v==null?"":Number(v).toLocaleString("vi-VN");}
@@ -2323,11 +2288,10 @@ function viewRelayout(){
   h+=`<div class="rl-kpis rl-k3">${[["Tổng cửa hàng",all.length,"na",un?un+" căn chưa chọn thi công mở rộng":""],["Cần thi công mở rộng",yes,"run",""],["Không cần thi công mở rộng",no,"ok",""]].map(([l,n,k,sub])=>`<div class="rl-k k-${k}"><span>${l}</span><b>${n}</b>${sub?`<small>${sub}</small>`:""}</div>`).join("")}</div>`;}
   h+=`<section class="sec" style="margin-top:18px"><div class="sec-h"><div class="seg-f" role="group" aria-label="Lọc trạng thái">${F.map(z=>`<button type="button" data-rlf="${esc(z[0])}" aria-pressed="${fx[0]===z[0]}">${esc(z[1])}<span class="c">${all.filter(z[2]).length}</span></button>`).join("")}</div>
     <div class="right"><label class="search">${ic("search")}<input class="in" id="rlQ" type="search" placeholder="Tìm cửa hàng, địa chỉ…" value="${esc(S.rlQ||"")}"></label></div></div>`;
-  const canDrag=S.canWrite&&sk==="stt"&&dir===1;
   if(!all.length) h+=`<div class="panel empty"><b>Chưa có cửa hàng nào trong kế hoạch relayout</b>Bấm “Thêm cửa hàng” để khai báo.</div>`;
   else if(!list.length) h+=`<div class="panel empty"><b>Không có cửa hàng phù hợp</b>Chọn bộ lọc khác hoặc xoá từ khoá tìm kiếm.</div>`;
-  else h+=`${S.canWrite?`<div class="rl-hint">${canDrag?"Kéo biểu tượng ⠿ ở cột STT để đổi thứ tự (hoặc chọn dòng rồi bấm Alt + ↑/↓)":"Sắp xếp theo STT tăng dần để kéo thả đổi thứ tự"}</div>`:""}<div class="rl-sheet"><table><colgroup><col style="width:66px"><col style="width:19%"><col style="width:84px"><col style="width:118px"><col style="width:68px"><col><col><col style="width:96px"><col style="width:132px"></colgroup><thead><tr>${th("stt","STT")}${th("name","Tên chi nhánh")}${th("area","Diện tích")}${th("biz","Loại hình kinh doanh")}${th("batch","Đợt")}${th("reno","Nội dung cải tạo")}${th("current","Hiện trạng")}${th("expand","Thi công mở rộng")}${th("status","Trạng thái")}</tr></thead><tbody>${list.map(x=>{
-      return `<tr class="rl-row" data-rledit="${esc(x.id)}" tabindex="0"><td class="c">${canDrag?`<span class="rl-drag" data-rldrag="${esc(x.id)}" title="Kéo để đổi thứ tự" aria-hidden="true">⠿</span>`:""}${esc(x.stt||"")}</td><td><b>${esc(x.name||"(chưa đặt tên)")}</b>${x.addr?`<small>${esc(x.addr)}</small>`:""}</td>
+  else h+=`<div class="rl-sheet"><table><colgroup><col style="width:52px"><col style="width:19%"><col style="width:84px"><col style="width:118px"><col style="width:68px"><col><col><col style="width:96px"><col style="width:132px"></colgroup><thead><tr>${th("stt","STT")}${th("name","Tên chi nhánh")}${th("area","Diện tích")}${th("biz","Loại hình kinh doanh")}${th("batch","Đợt")}${th("reno","Nội dung cải tạo")}${th("current","Hiện trạng")}${th("expand","Thi công mở rộng")}${th("status","Trạng thái")}</tr></thead><tbody>${list.map(x=>{
+      return `<tr class="rl-row" data-rledit="${esc(x.id)}" tabindex="0"><td class="c">${esc(x.stt||"")}</td><td><b>${esc(x.name||"(chưa đặt tên)")}</b>${x.addr?`<small>${esc(x.addr)}</small>`:""}</td>
         <td class="c">${x.area!==""&&x.area!=null?esc(x.area)+" m²":""}</td><td class="c">${esc(rlBiz(x))}</td><td class="c">${esc(x.batch||"")}</td><td class="wrap">${esc(x.reno||"")}</td><td class="wrap">${(()=>{const hs=rlHist(x);return hs.length?`${esc(hs[0].text)}<small>${hs[0].at?"Cập nhật "+rlAt(hs[0].at):""}${hs.length>1?(hs[0].at?" · ":"")+hs.length+" lần cập nhật":""}</small>`:"";})()}</td><td class="c">${x.expand?pill(x.expand==="Có"?"ok":"na",x.expand):""}</td><td class="c">${(()=>{const st=rlSt(x);return pill(RL_STK[st]||"na",st);})()}</td></tr>`;}).join("")}</tbody></table></div>`;
   return h+`</section>`;
 }
@@ -2352,7 +2316,8 @@ function rlForm(id){
   bg.querySelector("form").onsubmit=e=>{e.preventDefault();const p={};RL_F.filter(z=>RL_FORM.includes(z[0])).forEach(([k,,t])=>{let v=bg.querySelector("#rl-"+k).value;v=t==="number"?rlNum(v):String(v).trim();p[k]=v;});
     if(!p.name){bg.querySelector("#rlE").textContent="Nhập tên cửa hàng.";return;}
     {const hs=rlHist(x),old=hs[0]?hs[0].text:"";if(p.current&&p.current!==old){const lg={};if(old&&!Object.keys(x.curLog||{}).length)lg.h0={at:x.updatedAt||"",text:old};lg["h"+Date.now()]={at:now(),text:p.current};p.curLog=lg;}else if(!p.current&&old){p.current=old;}}
-    rlSave(id||uid("r"),p);close();toast(id?"Đã lưu":"Đã thêm vào kế hoạch relayout");};
+    if(!id){const mx=rlItems().reduce((m,y)=>Math.max(m,Number(rlNum(y.stt))||0),0);p.stt=String(mx+1);}
+    rlSave(id||uid("r"),p);close();toast(id?"Đã lưu":"Đã thêm vào kế hoạch relayout · STT "+p.stt);};
 }
 function rlCsv(){const rows=[RL_F.map(f=>f[1])];rlItems().sort((a,b)=>String(a.stt).localeCompare(String(b.stt),"vi",{numeric:true})).forEach(x=>rows.push(RL_F.map(([k,,t])=>t==="date"&&x[k]?fdy(x[k]):x[k]??"")));
   const csv="﻿"+rows.map(r=>r.map(v=>{v=String(v??"");return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",")).join("\r\n");download("ke-hoach-relayout-"+today()+".csv",csv,"text/csv;charset=utf-8");}
