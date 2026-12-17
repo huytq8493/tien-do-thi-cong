@@ -2572,7 +2572,7 @@ function wpCreateStore(id){
 function viewProposals(){
   const all=wpAll().map(p=>({...p,cn:wpCn(p),rs:wpRes(p)})),q=msNorm(S.wpQ||""),f=S.wpF||"all";
   const miss=x=>x.rs==="ok"&&!x.wf626,wait=x=>x.rs==="ok"&&!wpSigned(x),d1=S.wpD1||"",d2=S.wpD2||"",dOk=x=>{if(!d1&&!d2)return true;const d=wpDay(x);return !!d&&(!d1||d>=d1)&&(!d2||d<=d2);};
-  const F=[["all","Tất cả",()=>true],["run","Đang xử lý",x=>x.rs==="run"],["ok","Đang chờ ký HĐ",wait],["td","Cần theo dõi",x=>x.rs==="run"||wait(x)],["no","Không duyệt / từ chối",x=>x.rs==="no"],["cn","Có lịch thi công",x=>!!x.cn],["fu","Đang trễ bước",wpLate]],fx=F.find(z=>z[0]===f)||F[0];
+  const F=[["all","Tất cả",()=>true],["run","Đang xử lý",x=>x.rs==="run"],["ok","Đang chờ ký HĐ",wait],["td","Cần theo dõi",x=>x.rs==="run"||wait(x)],["no","Không duyệt / từ chối",x=>x.rs==="no"],["cn","Có lịch thi công",x=>!!x.cn],["fu","Đang trễ bước",wpLate],["xong","Hoàn thành",x=>x.rs==="ok"&&!!(x.wf626&&x.wf626.done)]],fx=F.find(z=>z[0]===f)||F[0];
   const list=all.filter(fx[2]).filter(dOk).filter(x=>!q||msNorm([x.code,x.addr,x.region,x.step,x.staff,x.source,x.result,x.wf626&&x.wf626.code,x.wf626&&x.wf626.step,x.cn&&x.cn.name].join(" ")).includes(q))
     .sort((a,b)=>String(b.created||"").localeCompare(String(a.created||""))||String(a.addr).localeCompare(String(b.addr),"vi"));
   const rec=wpRec()||{};
