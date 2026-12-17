@@ -1104,7 +1104,7 @@ button.ms-st{cursor:pointer}button.ms-st:hover{background:var(--sunk)}button.ms-
 .ms-tl a,.ms-tl button{display:grid;gap:2px;width:100%;text-align:left;font:inherit;font-size:13px;color:var(--ink);background:none;border:1px solid var(--line);border-radius:10px;padding:9px 12px;text-decoration:none;cursor:pointer}.ms-tl a:hover,.ms-tl button:not([disabled]):hover{border-color:var(--accent)}.ms-tl button[disabled]{cursor:default}
 .ms-tl-t{display:inline-block;width:max-content;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;background:#EEF2FF;color:#3B5BDB;margin-bottom:2px}.ms-tl-n{white-space:pre-wrap}
 .ms-hc{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;padding:0 6px;border-radius:99px;background:#EEF2FF;color:#3B5BDB;vertical-align:1px}
-.wp-sheet td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}.wp-st{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;text-decoration:none;color:var(--ink);font-size:13px}.wp-st:hover b{color:var(--accent)}.wp-sheet tr.wp-done td{background:rgba(47,125,91,.04)}.wp-sheet tr.wp-no td{opacity:.62}.wp-dt{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut,#667085);margin-right:8px;flex-wrap:wrap}.wp-dt .in{width:140px;height:34px;padding:0 8px}.wp-miss{display:inline-flex;gap:4px;align-items:center;color:#b42318;font-weight:600;font-size:12.5px}.wp-miss svg{width:14px;height:14px}.wp-sheet td>div{font-size:13px}
+.wp-sheet td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}.wp-st{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;text-decoration:none;color:var(--ink);font-size:13px}.wp-st:hover b{color:var(--accent)}.wp-sheet tr.wp-done td{background:rgba(47,125,91,.04)}.wp-sheet tr.wp-no td{opacity:.62}.wp-lk{display:grid;gap:6px}.wp-lk .in{height:32px;padding:0 8px;font-size:12.5px;width:100%}.wp-dt{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut,#667085);margin-right:8px;flex-wrap:wrap}.wp-dt .in{width:140px;height:34px;padding:0 8px}.wp-miss{display:inline-flex;gap:4px;align-items:center;color:#b42318;font-weight:600;font-size:12.5px}.wp-miss svg{width:14px;height:14px}.wp-sheet td>div{font-size:13px}
 .ms-note{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--sunk);font-size:13px;white-space:pre-wrap}
 .ms-link{display:grid;gap:3px;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);font-size:13px}.ms-link:hover{border-color:var(--accent)}.ms-link em{font-style:normal;color:var(--accent);font-weight:600;font-size:12.5px}
 .ms-k4{grid-template-columns:repeat(4,minmax(0,1fr))!important}@media (max-width:760px){.ms-k4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
@@ -1503,7 +1503,7 @@ function viewOverview(){
     <button type="button" class="ov-k" data-filter="dang"><span class="l">Đang triển khai</span><b>${act.length}</b><span class="s">căn · ${doingN} căn đã nhận nhà</span></button>
     <a class="ov-k ${near?"warn":""}" href="#cap-nhat-lich"><span class="l">Khai trương trong 14 ngày</span><b>${near}</b><span class="s">căn · xem lịch khai trương →</span></a>
     <a class="ov-k kpi-w ${wkOk?"ok":"bad"}" href="#bao-cao-kpi" style="--fill:${wkFill}%" title="${esc(wkL.map(c=>fd(c.st.openDate)+" · "+(c.st.name||"")).join("\n")||"Chưa có căn nào khai trương tuần này")}"><span class="l">KPI khai trương tuần này (${fd(wS)}–${fd(wE)})</span><b>${wkN}<small>/${KPI_W} điểm</small></b><span class="s">${wkOk?"Đạt KPI · "+WK.pct+"% ("+WK.kt.length+" khai trương, "+WK.rl.length+" relayout)":"⚠ Đạt "+WK.pct+"% · thiếu "+(KPI_W-wkN)+" điểm ("+WK.kt.length+" khai trương, "+WK.rl.length+" relayout)"}</span></a>
-    ${(()=>{const A=wpItems().filter(p=>/^p\d/.test(p.id)),W=A.filter(wpLate),g=p=>{const w=p.wf626,on6=w&&!w.done&&w.late,st=on6?w.step:p.step;return /duyệt/i.test(st||"")?"pd":on6?"pl":"";},pd=W.filter(p=>g(p)==="pd").length,pl=W.filter(p=>g(p)==="pl").length;
+    ${(()=>{const A=wpAll(),W=A.filter(wpLate),g=p=>{const w=p.wf626,on6=w&&!w.done&&w.late,st=on6?w.step:p.step;return /duyệt/i.test(st||"")?"pd":on6?"pl":"";},pd=W.filter(p=>g(p)==="pd").length,pl=W.filter(p=>g(p)==="pl").length;
       return `<a class="ov-k ov-fu" href="#de-xuat" data-wpgo="fu" title="Địa chỉ đề xuất đang trễ bước ở WF 666 hoặc WF 626.\nCần phê duyệt: đang trễ ở bước duyệt/phê duyệt.\nPháp lý trao đổi: đang trễ ở các bước còn lại của WF 626."><span class="l">Địa chỉ cần theo dõi</span><b>${W.length}</b><span class="s">${pd} cần phê duyệt · ${pl} pháp lý trao đổi</span></a>`;})()}
   </div>`;
   const F=[["dang","Đang theo dõi",c=>!c.opened],["kt","Đã khai trương",c=>c.opened&&!c.st.hold],["hoan","Tạm hoãn",c=>!c.opened&&isHoan(c.st)],["all","Tất cả",()=>true]];
@@ -2552,6 +2552,9 @@ function wpProvOk(p,x){if(!p)return true;const np=msNorm(p),rg=msNorm(x.region);
 function wpStore(p){if(p.storeId){const s=msGet(p.storeId);if(s)return s;}const k=wpKey(p.addr);
   return msItems().find(x=>(wpSame(k,wpKey(x.addr))||wpSame(k,wpKey(x.name)))&&wpProvOk(p.region,x))||null;}
 function wpRes(p){if(/không duyệt|không ký/i.test(p.result||""))return "no";if(/đồng ý ký/i.test(p.result||""))return "ok";if(p.done)return "done";return "run";}
+function wpFix(p){return (!p.wf626&&p.wf626m&&p.wf626m.id)?{...p,wf626:{id:p.wf626m.id,code:p.wf626m.code||"",manual:1}}:p;}
+function wpAll(){return wpItems().filter(p=>/^p\d/.test(p.id)).map(wpFix);}
+function wpLinkId(v){v=String(v||"").trim();const m=v.match(/task_id=(\d{6,})/)||v.match(/^(\d{6,})$/);return m?m[1]:"";}
 function wpSigned(p){const w=p.wf626;return !!(w&&(w.done||w.signed));}
 function wpLate(p){if(wpRes(p)==="no")return false;const w=p.wf626;return !!((p.late&&!p.done)||(w&&!w.done&&w.late));}
 function wpDay(x){const c=x.cn;return c?String(c.buildStart||c.handover||""):"";}
@@ -2565,7 +2568,7 @@ function wpCreateStore(id){
   msEnsure();commit({t:"patch",id:MS_ID,patch:{items:{[sid]:o}}});wpEnsure();commit({t:"patch",id:WP_ID,patch:{items:{[id]:{storeId:sid}}}});toast("Đã tạo cửa hàng “"+o.name+"”");
 }
 function viewProposals(){
-  const all=wpItems().filter(p=>/^p\d/.test(p.id)).map(p=>({...p,cn:wpCn(p),rs:wpRes(p)})),q=msNorm(S.wpQ||""),f=S.wpF||"all";
+  const all=wpAll().map(p=>({...p,cn:wpCn(p),rs:wpRes(p)})),q=msNorm(S.wpQ||""),f=S.wpF||"all";
   const miss=x=>x.rs==="ok"&&!x.wf626,wait=x=>x.rs==="ok"&&!wpSigned(x),d1=S.wpD1||"",d2=S.wpD2||"",dOk=x=>{if(!d1&&!d2)return true;const d=wpDay(x);return !!d&&(!d1||d>=d1)&&(!d2||d<=d2);};
   const F=[["all","Tất cả",()=>true],["run","Đang xử lý",x=>x.rs==="run"],["ok","Đang chờ ký HĐ",wait],["no","Không duyệt / từ chối",x=>x.rs==="no"],["cn","Có lịch thi công",x=>!!x.cn],["fu","Cần theo dõi (đang trễ)",wpLate]],fx=F.find(z=>z[0]===f)||F[0];
   const list=all.filter(fx[2]).filter(dOk).filter(x=>!q||msNorm([x.code,x.addr,x.region,x.step,x.staff,x.source,x.result,x.wf626&&x.wf626.code,x.wf626&&x.wf626.step,x.cn&&x.cn.name].join(" ")).includes(q))
@@ -2582,13 +2585,22 @@ function viewProposals(){
   const wl=id=>`https://work.hasaki.vn/tasks?task_id=${esc(id)}`;
   h+=`<div class="rl-sheet ms-sheet wp-sheet"><table><colgroup><col style="width:46px"><col style="width:132px"><col><col style="width:100px"><col style="width:17%"><col style="width:17%"><col style="width:92px"><col style="width:13%"></colgroup><thead><tr><th>STT</th><th>Mã WF 666</th><th>Địa chỉ đề xuất</th><th>Khu vực</th><th>WF 666 · Liên hệ MB</th><th>WF 626 · Ký HĐ thuê</th><th>Ngày tạo</th><th>Ngày thi công</th></tr></thead><tbody>${list.map((x,i)=>{
     const s666=x.rs==="no"?pill("late",/không ký/i.test(x.result||"")?"Không ký HĐ":"Không duyệt")+(x.reason?`<small>Lý do: ${esc(x.reason)}</small>`:""):x.rs==="ok"?pill("ok","Đồng ý ký HĐ")+(x.finished?`<small>${fdy(x.finished)}</small>`:""):x.rs==="done"?pill("na","Hoàn thành"):`${esc(x.step||"—")}${x.late?" "+pill("late","trễ"):""}${x.staff?`<small>${esc(x.staff)}</small>`:""}`;
-    const w=x.wf626,s626=w?`<a href="${wl(w.id)}" target="_blank" rel="noopener">${esc(w.code)}</a> ${w.done?pill("ok","Hoàn thành"):""}${w.done?"":`<div>${esc(w.step||"—")}${w.late?" "+pill("late","trễ"):""}</div>`}${w.staff&&!w.done?`<small>${esc(w.staff)}</small>`:""}${w.signed?`<small>Đã ký HĐ ${fdy(w.signed)}</small>`:""}`
-      :x.rs==="ok"?`<span class="wp-miss">${ic("alert")}Chưa khởi tạo WF 626</span>`:'<span class="muted">—</span>';
+    const w=x.wf626,s626=S.wpLink===x.id?`<div class="wp-lk"><input class="in" id="wpLkIn" placeholder="Dán link / mã task WF 626" value=""><input class="in" id="wpLkCode" placeholder="Mã HSK-… (tuỳ chọn)" value=""><span><button type="button" class="btn primary sm" data-wplk-save="${esc(x.id)}">Lưu</button> <button type="button" class="btn sm" data-wplk-x>Huỷ</button></span></div>`:w&&w.manual?`<a href="${wl(w.id)}" target="_blank" rel="noopener">${esc(w.code||"Task #"+w.id)}</a> ${pill("na","gắn tay")}<small>Danh sách WF 626 không trả về task này nên chưa có bước hiện tại.${S.canWrite?` <a href="javascript:void 0" data-wplk-del="${esc(x.id)}">Bỏ gắn</a>`:""}</small>`:w?`<a href="${wl(w.id)}" target="_blank" rel="noopener">${esc(w.code)}</a> ${w.done?pill("ok","Hoàn thành"):""}${w.done?"":`<div>${esc(w.step||"—")}${w.late?" "+pill("late","trễ"):""}</div>`}${w.staff&&!w.done?`<small>${esc(w.staff)}</small>`:""}${w.signed?`<small>Đã ký HĐ ${fdy(w.signed)}</small>`:""}`
+      :x.rs==="ok"?`<span class="wp-miss">${ic("alert")}Chưa khởi tạo WF 626</span>${S.canWrite?`<small><a href="javascript:void 0" data-wplk="${esc(x.id)}">Đã có WF 626? Gắn link</a></small>`:""}`:'<span class="muted">—</span>';
     const meta=[x.area,wpPrice(x.price),x.source].filter(Boolean).join(" · ");
     return `<tr class="rl-row ${x.cn?"wp-done":""} ${x.rs==="no"?"wp-no":""}"><td class="c">${i+1}</td><td class="c"><a href="${wl(x.tid||String(x.id).slice(1))}" target="_blank" rel="noopener">${esc(x.code||"")}</a></td><td><b>${esc(x.addr||"")}</b>${meta?`<small>${esc(meta)}</small>`:""}</td><td class="c">${esc(x.region||"")}</td><td${x.trail?` title="${esc("Các bước WF 666:\n"+x.trail.split(" | ").join("\n"))}"`:""}>${s666}</td><td>${s626}</td><td class="c">${x.created?fdy(x.created):""}</td><td>${(()=>{const c=x.cn;if(!c)return x.rs==="no"?'<span class="muted">—</span>':'<span class="muted">Chưa thi công</span>';const d=c.buildStart||"";return `<a class="wp-st" href="#cn-${esc(c.id)}">${d?`<b>${fdy(d)}</b>`:pill("na","Chưa có ngày KC")}</a>${c.handover?`<small>Nhận nhà ${fdy(c.handover)}</small>`:""}${c.openDate?`<small>Khai trương ${fdy(c.openDate)}</small>`:""}`;})()}</td></tr>`;}).join("")}</tbody></table></div>`;
   return h+`</section>`;
 }
 app.addEventListener("click",e=>{const g=e.target.closest("[data-wpgo]");if(g){S.wpF=g.dataset.wpgo;if(location.hash==="#de-xuat")render();return;}});
+app.addEventListener("click",e=>{const a=e.target.closest("[data-wplk],[data-wplk-x],[data-wplk-save],[data-wplk-del]");if(!a)return;e.preventDefault();
+  if(a.dataset.wplk){S.wpLink=a.dataset.wplk;render();const i=document.getElementById("wpLkIn");if(i)i.focus();return;}
+  if(a.hasAttribute("data-wplk-x")){S.wpLink="";render();return;}
+  if(!S.canWrite)return;
+  if(a.dataset.wplkSave){const id=wpLinkId(document.getElementById("wpLkIn").value),code=String(document.getElementById("wpLkCode").value||"").trim().toUpperCase();
+    if(!id){toast("Link chưa đúng — cần dạng https://work.hasaki.vn/tasks?task_id=… hoặc mã task");return;}
+    wpEnsure();commit({t:"patch",id:WP_ID,patch:{items:{[a.dataset.wplkSave]:{wf626m:{id,code:/^HSK-/.test(code)?code:"",by:S.me||"",at:now()}}}}});S.wpLink="";toast("Đã gắn WF 626 cho địa chỉ");render();return;}
+  if(a.dataset.wplkDel){wpEnsure();commit({t:"patch",id:WP_ID,patch:{items:{[a.dataset.wplkDel]:{wf626m:null}}}});toast("Đã bỏ gắn WF 626");render();}
+});
 app.addEventListener("click",e=>{const t=e.target.closest("[data-wpf],[data-wpnew]");if(!t)return;
   if(t.dataset.wpf){S.wpF=t.dataset.wpf;render();return;}
   if(t.dataset.wpnew){if(confirm("Tạo cửa hàng mới trong Danh sách cửa hàng từ địa chỉ này?"))wpCreateStore(t.dataset.wpnew);}});
