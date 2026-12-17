@@ -1058,13 +1058,13 @@ body.locked #app,body.locked .shell{visibility:hidden}
 .lg-btn{height:46px!important;font-size:15px!important;justify-content:center;border-radius:12px!important}
 .lg-foot{margin:4px 0 0;font-size:12px;color:var(--muted);text-align:center}
 .who{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ov-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.ov-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .ov-kpis>.ov-k.kpi-w{--kc:#D92D20}.ov-kpis>.ov-k.kpi-w.ok{--kc:#0E7C5A}
 .ov-kpis>.ov-k.kpi-w.bad{background:linear-gradient(180deg,#FFF5F4,#fff)!important;border-color:#F6C9C4!important}
 .ov-kpis>.ov-k.kpi-w.bad .s{color:var(--late);font-weight:600}.ov-kpis>.ov-k.kpi-w.ok .s{color:var(--ok);font-weight:600}
 .ov-k b small{font-size:.5em;color:var(--muted);font-weight:600;margin-left:2px}
 .ov-kpis>.ov-k.kpi-w::after{-webkit-mask-image:linear-gradient(90deg,#000 var(--fill),rgba(0,0,0,.12) var(--fill))!important;mask-image:linear-gradient(90deg,#000 var(--fill),rgba(0,0,0,.12) var(--fill))!important}
-@media (max-width:900px){.ov-kpis{grid-template-columns:1fr 1fr!important}.ov-kpis>.ov-k.kpi-w{grid-column:1/-1}}
+@media (max-width:1100px){.ov-kpis{grid-template-columns:1fr 1fr!important}}
 .ol-sort{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit}.ol-sort i{font-style:normal;font-size:10px;opacity:.45}.ol-sort:hover{color:var(--ink)}.ol-sort.on{color:var(--accent)}.ol-sort.on i{opacity:1}
 .rl-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .rl-k{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:2px;border-top:3px solid var(--na)}
@@ -1503,6 +1503,8 @@ function viewOverview(){
     <button type="button" class="ov-k" data-filter="dang"><span class="l">Đang triển khai</span><b>${act.length}</b><span class="s">căn · ${doingN} căn đã nhận nhà</span></button>
     <a class="ov-k ${near?"warn":""}" href="#cap-nhat-lich"><span class="l">Khai trương trong 14 ngày</span><b>${near}</b><span class="s">căn · xem lịch khai trương →</span></a>
     <a class="ov-k kpi-w ${wkOk?"ok":"bad"}" href="#bao-cao-kpi" style="--fill:${wkFill}%" title="${esc(wkL.map(c=>fd(c.st.openDate)+" · "+(c.st.name||"")).join("\n")||"Chưa có căn nào khai trương tuần này")}"><span class="l">KPI khai trương tuần này (${fd(wS)}–${fd(wE)})</span><b>${wkN}<small>/${KPI_W} điểm</small></b><span class="s">${wkOk?"Đạt KPI · "+WK.pct+"% ("+WK.kt.length+" khai trương, "+WK.rl.length+" relayout)":"⚠ Đạt "+WK.pct+"% · thiếu "+(KPI_W-wkN)+" điểm ("+WK.kt.length+" khai trương, "+WK.rl.length+" relayout)"}</span></a>
+    ${(()=>{const W=wpItems().filter(p=>/^p\d/.test(p.id)&&wpRes(p)!=="no"&&!wpCn(p)),rn=W.filter(p=>wpRes(p)!=="ok").length,ok=W.length-rn,ms=W.filter(p=>wpRes(p)==="ok"&&!p.wf626).length,lt=W.filter(p=>p.late).length;
+      return `<a class="ov-k ov-fu" href="#de-xuat" data-wpgo="fu" title="Địa chỉ đề xuất chưa bị từ chối và chưa có lịch thi công"><span class="l">Địa chỉ cần theo dõi</span><b>${W.length}</b><span class="s">${rn} đang xử lý WF 666 · ${ok} đồng ý ký${ms?` · <span style="color:var(--late);font-weight:600">${ms} chưa khởi tạo WF 626</span>`:""}${lt?` · ${lt} trễ bước`:""}</span></a>`;})()}
   </div>`;
   const F=[["dang","Đang theo dõi",c=>!c.opened],["kt","Đã khai trương",c=>c.opened&&!c.st.hold],["hoan","Tạm hoãn",c=>!c.opened&&isHoan(c.st)],["all","Tất cả",()=>true]];
   const fx=F.find(f=>f[0]===S.filter)||F[0];
@@ -2562,7 +2564,7 @@ function wpCreateStore(id){
 function viewProposals(){
   const all=wpItems().filter(p=>/^p\d/.test(p.id)).map(p=>({...p,cn:wpCn(p),rs:wpRes(p)})),q=msNorm(S.wpQ||""),f=S.wpF||"all";
   const miss=x=>x.rs==="ok"&&!x.wf626;
-  const F=[["all","Tất cả",()=>true],["run","Đang xử lý",x=>x.rs==="run"],["ok","Đồng ý ký HĐ",x=>x.rs==="ok"],["miss","Chưa khởi tạo WF 626",miss],["no","Không duyệt",x=>x.rs==="no"],["cn","Có lịch thi công",x=>!!x.cn]],fx=F.find(z=>z[0]===f)||F[0];
+  const F=[["all","Tất cả",()=>true],["run","Đang xử lý",x=>x.rs==="run"],["ok","Đồng ý ký HĐ",x=>x.rs==="ok"],["miss","Chưa khởi tạo WF 626",miss],["no","Không duyệt",x=>x.rs==="no"],["cn","Có lịch thi công",x=>!!x.cn],["fu","Cần theo dõi",x=>x.rs!=="no"&&!x.cn]],fx=F.find(z=>z[0]===f)||F[0];
   const list=all.filter(fx[2]).filter(x=>!q||msNorm([x.code,x.addr,x.region,x.step,x.staff,x.source,x.result,x.wf626&&x.wf626.code,x.wf626&&x.wf626.step,x.cn&&x.cn.name].join(" ")).includes(q))
     .sort((a,b)=>String(b.created||"").localeCompare(String(a.created||""))||String(a.addr).localeCompare(String(b.addr),"vi"));
   const rec=wpRec()||{};
@@ -2583,6 +2585,7 @@ function viewProposals(){
     return `<tr class="rl-row ${x.cn?"wp-done":""} ${x.rs==="no"?"wp-no":""}"><td class="c">${i+1}</td><td class="c"><a href="${wl(x.tid||String(x.id).slice(1))}" target="_blank" rel="noopener">${esc(x.code||"")}</a></td><td><b>${esc(x.addr||"")}</b>${meta?`<small>${esc(meta)}</small>`:""}</td><td class="c">${esc(x.region||"")}</td><td>${s666}</td><td>${s626}</td><td class="c">${x.created?fdy(x.created):""}</td><td>${(()=>{const c=x.cn;if(!c)return x.rs==="no"?'<span class="muted">—</span>':'<span class="muted">Chưa thi công</span>';const d=c.buildStart||"";return `<a class="wp-st" href="#cn-${esc(c.id)}">${d?`<b>${fdy(d)}</b>`:pill("na","Chưa có ngày KC")}</a>${c.handover?`<small>Nhận nhà ${fdy(c.handover)}</small>`:""}${c.openDate?`<small>Khai trương ${fdy(c.openDate)}</small>`:""}`;})()}</td></tr>`;}).join("")}</tbody></table></div>`;
   return h+`</section>`;
 }
+app.addEventListener("click",e=>{const g=e.target.closest("[data-wpgo]");if(g){S.wpF=g.dataset.wpgo;if(location.hash==="#de-xuat")render();return;}});
 app.addEventListener("click",e=>{const t=e.target.closest("[data-wpf],[data-wpnew]");if(!t)return;
   if(t.dataset.wpf){S.wpF=t.dataset.wpf;render();return;}
   if(t.dataset.wpnew){if(confirm("Tạo cửa hàng mới trong Danh sách cửa hàng từ địa chỉ này?"))wpCreateStore(t.dataset.wpnew);}});
