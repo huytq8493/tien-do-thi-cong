@@ -1104,7 +1104,7 @@ button.ms-st{cursor:pointer}button.ms-st:hover{background:var(--sunk)}button.ms-
 .ms-tl a,.ms-tl button{display:grid;gap:2px;width:100%;text-align:left;font:inherit;font-size:13px;color:var(--ink);background:none;border:1px solid var(--line);border-radius:10px;padding:9px 12px;text-decoration:none;cursor:pointer}.ms-tl a:hover,.ms-tl button:not([disabled]):hover{border-color:var(--accent)}.ms-tl button[disabled]{cursor:default}
 .ms-tl-t{display:inline-block;width:max-content;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;background:#EEF2FF;color:#3B5BDB;margin-bottom:2px}.ms-tl-n{white-space:pre-wrap}
 .ms-hc{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;padding:0 6px;border-radius:99px;background:#EEF2FF;color:#3B5BDB;vertical-align:1px}
-.wp-sheet td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}.wp-st{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;text-decoration:none;color:var(--ink);font-size:13px}.wp-st:hover b{color:var(--accent)}.wp-sheet tr.wp-done td{background:rgba(47,125,91,.04)}.wp-sheet tr.wp-no td{opacity:.62}.wp-miss{display:inline-flex;gap:4px;align-items:center;color:#b42318;font-weight:600;font-size:12.5px}.wp-miss svg{width:14px;height:14px}.wp-sheet td>div{font-size:13px}
+.wp-sheet td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}.wp-st{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;text-decoration:none;color:var(--ink);font-size:13px}.wp-st:hover b{color:var(--accent)}.wp-sheet tr.wp-done td{background:rgba(47,125,91,.04)}.wp-sheet tr.wp-no td{opacity:.62}.wp-dt{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut,#667085);margin-right:8px;flex-wrap:wrap}.wp-dt .in{width:140px;height:34px;padding:0 8px}.wp-miss{display:inline-flex;gap:4px;align-items:center;color:#b42318;font-weight:600;font-size:12.5px}.wp-miss svg{width:14px;height:14px}.wp-sheet td>div{font-size:13px}
 .ms-note{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--sunk);font-size:13px;white-space:pre-wrap}
 .ms-link{display:grid;gap:3px;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);font-size:13px}.ms-link:hover{border-color:var(--accent)}.ms-link em{font-style:normal;color:var(--accent);font-weight:600;font-size:12.5px}
 .ms-k4{grid-template-columns:repeat(4,minmax(0,1fr))!important}@media (max-width:760px){.ms-k4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
@@ -1503,8 +1503,8 @@ function viewOverview(){
     <button type="button" class="ov-k" data-filter="dang"><span class="l">Đang triển khai</span><b>${act.length}</b><span class="s">căn · ${doingN} căn đã nhận nhà</span></button>
     <a class="ov-k ${near?"warn":""}" href="#cap-nhat-lich"><span class="l">Khai trương trong 14 ngày</span><b>${near}</b><span class="s">căn · xem lịch khai trương →</span></a>
     <a class="ov-k kpi-w ${wkOk?"ok":"bad"}" href="#bao-cao-kpi" style="--fill:${wkFill}%" title="${esc(wkL.map(c=>fd(c.st.openDate)+" · "+(c.st.name||"")).join("\n")||"Chưa có căn nào khai trương tuần này")}"><span class="l">KPI khai trương tuần này (${fd(wS)}–${fd(wE)})</span><b>${wkN}<small>/${KPI_W} điểm</small></b><span class="s">${wkOk?"Đạt KPI · "+WK.pct+"% ("+WK.kt.length+" khai trương, "+WK.rl.length+" relayout)":"⚠ Đạt "+WK.pct+"% · thiếu "+(KPI_W-wkN)+" điểm ("+WK.kt.length+" khai trương, "+WK.rl.length+" relayout)"}</span></a>
-    ${(()=>{const W=wpItems().filter(p=>/^p\d/.test(p.id)&&wpRes(p)!=="no"&&!wpCn(p)),rn=W.filter(p=>wpRes(p)!=="ok").length,ok=W.length-rn,ms=W.filter(p=>wpRes(p)==="ok"&&!p.wf626).length,lt=W.filter(p=>p.late).length;
-      return `<a class="ov-k ov-fu" href="#de-xuat" data-wpgo="fu" title="Địa chỉ đề xuất chưa bị từ chối và chưa có lịch thi công"><span class="l">Địa chỉ cần theo dõi</span><b>${W.length}</b><span class="s">${rn} đang xử lý WF 666 · ${ok} đồng ý ký${ms?` · <span style="color:var(--late);font-weight:600">${ms} chưa khởi tạo WF 626</span>`:""}${lt?` · ${lt} trễ bước`:""}</span></a>`;})()}
+    ${(()=>{const A=wpItems().filter(p=>/^p\d/.test(p.id)),W=A.filter(wpLate),l6=W.filter(p=>p.late&&!p.done).length,l2=W.length-l6,wt=A.filter(p=>wpRes(p)==="ok"&&!wpSigned(p)).length;
+      return `<a class="ov-k ov-fu" href="#de-xuat" data-wpgo="fu" title="Địa chỉ đề xuất đang trễ bước ở WF 666 hoặc WF 626"><span class="l">Địa chỉ cần theo dõi (đang trễ)</span><b>${W.length}</b><span class="s">${l6} trễ ở WF 666 · ${l2} trễ ở WF 626 · ${wt} đang chờ ký HĐ</span></a>`;})()}
   </div>`;
   const F=[["dang","Đang theo dõi",c=>!c.opened],["kt","Đã khai trương",c=>c.opened&&!c.st.hold],["hoan","Tạm hoãn",c=>!c.opened&&isHoan(c.st)],["all","Tất cả",()=>true]];
   const fx=F.find(f=>f[0]===S.filter)||F[0];
@@ -2552,6 +2552,9 @@ function wpProvOk(p,x){if(!p)return true;const np=msNorm(p),rg=msNorm(x.region);
 function wpStore(p){if(p.storeId){const s=msGet(p.storeId);if(s)return s;}const k=wpKey(p.addr);
   return msItems().find(x=>(wpSame(k,wpKey(x.addr))||wpSame(k,wpKey(x.name)))&&wpProvOk(p.region,x))||null;}
 function wpRes(p){if(/không duyệt|không ký/i.test(p.result||""))return "no";if(/đồng ý ký/i.test(p.result||""))return "ok";if(p.done)return "done";return "run";}
+function wpSigned(p){const w=p.wf626;return !!(w&&(w.done||w.signed));}
+function wpLate(p){if(wpRes(p)==="no")return false;const w=p.wf626;return !!((p.late&&!p.done)||(w&&!w.done&&w.late));}
+function wpDay(x){const c=x.cn;return c?String(c.buildStart||c.handover||""):"";}
 function wpCn(p){const k=wpKey(p.addr);const c=Object.values(S.stores).filter(s=>(wpSame(k,wpKey(s.name))||wpSame(k,wpKey(s.addr)))&&wpProvOk(p.region,{region:"",addr:s.addr||"",name:s.name||""}));return c.sort((a,b)=>String(b.buildStart||b.handover||"").localeCompare(String(a.buildStart||a.handover||"")))[0]||null;}
 function wpPrice(v){const n=Number(String(v||"").replace(/[^\d]/g,""));if(!n)return "";if(n<1e11&&n%1e5===0)return (n/1e6).toLocaleString("vi-VN")+" tr/tháng";return n.toLocaleString("vi-VN")+" đ";}
 function wpCreateStore(id){
@@ -2563,18 +2566,18 @@ function wpCreateStore(id){
 }
 function viewProposals(){
   const all=wpItems().filter(p=>/^p\d/.test(p.id)).map(p=>({...p,cn:wpCn(p),rs:wpRes(p)})),q=msNorm(S.wpQ||""),f=S.wpF||"all";
-  const miss=x=>x.rs==="ok"&&!x.wf626;
-  const F=[["all","Tất cả",()=>true],["run","Đang xử lý",x=>x.rs==="run"],["ok","Đồng ý ký HĐ",x=>x.rs==="ok"],["miss","Chưa khởi tạo WF 626",miss],["no","Không duyệt / không ký",x=>x.rs==="no"],["cn","Có lịch thi công",x=>!!x.cn],["fu","Cần theo dõi",x=>x.rs!=="no"&&!x.cn]],fx=F.find(z=>z[0]===f)||F[0];
-  const list=all.filter(fx[2]).filter(x=>!q||msNorm([x.code,x.addr,x.region,x.step,x.staff,x.source,x.result,x.wf626&&x.wf626.code,x.wf626&&x.wf626.step,x.cn&&x.cn.name].join(" ")).includes(q))
+  const miss=x=>x.rs==="ok"&&!x.wf626,wait=x=>x.rs==="ok"&&!wpSigned(x),d1=S.wpD1||"",d2=S.wpD2||"",dOk=x=>{if(!d1&&!d2)return true;const d=wpDay(x);return !!d&&(!d1||d>=d1)&&(!d2||d<=d2);};
+  const F=[["all","Tất cả",()=>true],["run","Đang xử lý",x=>x.rs==="run"],["ok","Đang chờ ký HĐ",wait],["no","Không duyệt / từ chối",x=>x.rs==="no"],["cn","Có lịch thi công",x=>!!x.cn],["fu","Cần theo dõi (đang trễ)",wpLate]],fx=F.find(z=>z[0]===f)||F[0];
+  const list=all.filter(fx[2]).filter(dOk).filter(x=>!q||msNorm([x.code,x.addr,x.region,x.step,x.staff,x.source,x.result,x.wf626&&x.wf626.code,x.wf626&&x.wf626.step,x.cn&&x.cn.name].join(" ")).includes(q))
     .sort((a,b)=>String(b.created||"").localeCompare(String(a.created||""))||String(a.addr).localeCompare(String(b.addr),"vi"));
   const rec=wpRec()||{};
   let h=`<div class="ph"><div><span class="eb">WF 666 · Liên hệ mặt bằng nhà thuê → WF 626 · Ký hợp đồng nhà thuê</span><h1>Địa chỉ đề xuất</h1><p>Mặt bằng đề xuất từ WF 666. Khi WF 666 duyệt ký hợp đồng, cột “WF 626” cho biết đã khởi tạo WF ký HĐ thuê chưa và đang treo ở bước nào.</p></div>
     <div class="right">${rec.syncedAt?`<span class="muted" style="font-size:12.5px">Đồng bộ lúc ${esc(new Date(rec.syncedAt).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit",year:"numeric"}))}</span>`:""}</div></div>`;
   if(!all.length) return h+`<div class="panel empty"><b>Chưa có địa chỉ đề xuất</b>Cập nhật extension lên bản 1.2 (đọc WF 666), đăng nhập work.hasaki.vn và tool này, rồi bấm “Rà soát &amp; đồng bộ”.</div>`;
-  const n=k=>all.filter(x=>x.rs===k).length,okN=n("ok"),missN=all.filter(miss).length;
-  h+=`<div class="rl-kpis ms-k4">${[["Tổng địa chỉ đề xuất",all.length,"na",all.filter(x=>x.cn).length+" đã có lịch thi công"],["Đang xử lý (WF 666)",n("run"),"run",all.filter(x=>x.rs==="run"&&x.late).length?all.filter(x=>x.rs==="run"&&x.late).length+" đang trễ bước":""],["Đồng ý ký HĐ",okN,"ok",okN?(okN-missN)+" đã có WF 626 · "+missN+" chưa khởi tạo":""],["Không duyệt / không ký",n("no"),"hold",""]].map(([l,v,k,sub])=>`<div class="rl-k k-${k}"><span>${l}</span><b>${v}</b>${sub?`<small>${esc(sub)}</small>`:""}</div>`).join("")}</div>`;
-  h+=`<section class="sec" style="margin-top:18px"><div class="sec-h"><div class="seg-f" role="group" aria-label="Lọc">${F.map(z=>`<button type="button" data-wpf="${z[0]}" aria-pressed="${fx[0]===z[0]}">${z[1]}<span class="c">${all.filter(z[2]).length}</span></button>`).join("")}</div>
-    <div class="right"><label class="search">${ic("search")}<input class="in" id="wpQ" type="search" placeholder="Tìm địa chỉ, mã WF…" value="${esc(S.wpQ||"")}"></label></div></div>`;
+  const n=k=>all.filter(x=>x.rs===k).length,okN=all.filter(wait).length,missN=all.filter(miss).length,ltN=all.filter(wpLate).length;
+  h+=`<div class="rl-kpis ms-k4">${[["Tổng địa chỉ đề xuất",all.length,"na",all.filter(x=>x.cn).length+" đã có lịch thi công"],["Đang xử lý (WF 666)",n("run"),"run",(k=>k?k+" đang trễ bước":"")(all.filter(x=>x.rs==="run"&&x.late).length)],["Đang chờ ký HĐ (WF 626)",okN,"ok",okN?(okN-missN)+" đang chạy WF 626 · "+missN+" chưa khởi tạo":""],["Không duyệt / từ chối",n("no"),"hold",""]].map(([l,v,k,sub])=>`<div class="rl-k k-${k}"><span>${l}</span><b>${v}</b>${sub?`<small>${esc(sub)}</small>`:""}</div>`).join("")}</div>`;
+  h+=`<section class="sec" style="margin-top:18px"><div class="sec-h"><div class="seg-f" role="group" aria-label="Lọc">${F.map(z=>`<button type="button" data-wpf="${z[0]}" aria-pressed="${fx[0]===z[0]}">${z[1]}<span class="c">${all.filter(z[2]).filter(dOk).length}</span></button>`).join("")}</div>
+    <div class="right"><span class="wp-dt" title="Lọc theo ngày thi công (ngày khởi công, nếu chưa có thì ngày nhận nhà)">Ngày thi công <input class="in" type="date" id="wpD1" value="${esc(d1)}"> – <input class="in" type="date" id="wpD2" value="${esc(d2)}">${d1||d2?`<button type="button" class="btn sm" id="wpDx">Xoá</button>`:""}</span><label class="search">${ic("search")}<input class="in" id="wpQ" type="search" placeholder="Tìm địa chỉ, mã WF…" value="${esc(S.wpQ||"")}"></label></div></div>`;
   if(!list.length) return h+`<div class="panel empty"><b>Không có địa chỉ phù hợp</b>Chọn bộ lọc khác hoặc xoá từ khoá tìm kiếm.</div></section>`;
   const wl=id=>`https://work.hasaki.vn/tasks?task_id=${esc(id)}`;
   h+=`<div class="rl-sheet ms-sheet wp-sheet"><table><colgroup><col style="width:46px"><col style="width:132px"><col><col style="width:100px"><col style="width:17%"><col style="width:17%"><col style="width:92px"><col style="width:13%"></colgroup><thead><tr><th>STT</th><th>Mã WF 666</th><th>Địa chỉ đề xuất</th><th>Khu vực</th><th>WF 666 · Liên hệ MB</th><th>WF 626 · Ký HĐ thuê</th><th>Ngày tạo</th><th>Ngày thi công</th></tr></thead><tbody>${list.map((x,i)=>{
@@ -2590,6 +2593,8 @@ app.addEventListener("click",e=>{const t=e.target.closest("[data-wpf],[data-wpne
   if(t.dataset.wpf){S.wpF=t.dataset.wpf;render();return;}
   if(t.dataset.wpnew){if(confirm("Tạo cửa hàng mới trong Danh sách cửa hàng từ địa chỉ này?"))wpCreateStore(t.dataset.wpnew);}});
 app.addEventListener("change",e=>{if(e.target.id==="wpT"){S.wpT=e.target.value;render();}});
+app.addEventListener("change",e=>{if(e.target.id==="wpD1"||e.target.id==="wpD2"){S[e.target.id]=e.target.value;render();}});
+app.addEventListener("click",e=>{if(e.target.closest("#wpDx")){S.wpD1=S.wpD2="";render();}});
 app.addEventListener("input",e=>{if(e.target.id==="wpQ"){S.wpQ=e.target.value;render();const i=document.getElementById("wpQ");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}}});
 /* ---------- KẾ HOẠCH RELAYOUT (lưu trong bản ghi đặc biệt "__rl") ---------- */
 const RL_ID="__rl";
