@@ -83,7 +83,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
   .mtop .logo{padding:0;flex:1;min-width:0}.mtop .logo-mark{width:30px;height:30px;font-size:11.5px}
   .mtop .sync span{display:none}
   .content{padding:16px max(16px,env(safe-area-inset-right,0px)) calc(86px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-  .tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  .tabbar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
     padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
   .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);text-decoration:none;padding:5px 2px;border-radius:9px;position:relative;font-weight:500}
   .tabbar a[aria-current="page"]{color:var(--accent)}
@@ -1104,6 +1104,7 @@ button.ms-st{cursor:pointer}button.ms-st:hover{background:var(--sunk)}button.ms-
 .ms-tl a,.ms-tl button{display:grid;gap:2px;width:100%;text-align:left;font:inherit;font-size:13px;color:var(--ink);background:none;border:1px solid var(--line);border-radius:10px;padding:9px 12px;text-decoration:none;cursor:pointer}.ms-tl a:hover,.ms-tl button:not([disabled]):hover{border-color:var(--accent)}.ms-tl button[disabled]{cursor:default}
 .ms-tl-t{display:inline-block;width:max-content;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;background:#EEF2FF;color:#3B5BDB;margin-bottom:2px}.ms-tl-n{white-space:pre-wrap}
 .ms-hc{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;padding:0 6px;border-radius:99px;background:#EEF2FF;color:#3B5BDB;vertical-align:1px}
+.wp-sheet td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}.wp-st{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;text-decoration:none;color:var(--ink);font-size:13px}.wp-st:hover b{color:var(--accent)}.wp-sheet tr.wp-done td{background:rgba(47,125,91,.04)}
 .ms-note{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--sunk);font-size:13px;white-space:pre-wrap}
 .ms-link{display:grid;gap:3px;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);font-size:13px}.ms-link:hover{border-color:var(--accent)}.ms-link em{font-style:normal;color:var(--accent);font-weight:600;font-size:12.5px}
 .ms-k4{grid-template-columns:repeat(4,minmax(0,1fr))!important}@media (max-width:760px){.ms-k4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
@@ -1389,6 +1390,7 @@ function render(){
   else if(S.view==="lich") h+=viewTimeline();
   else if(S.view==="relayout") h+=viewRelayout();
   else if(S.view==="cua-hang") h+=viewStores();
+  else if(S.view==="de-xuat") h+=viewProposals();
   else if(S.view==="ch") h+=viewStoreMaster();
   else if(S.view==="bao-cao-kpi") h+=viewKpiReport();
   else if(S.view==="cap-nhat-lich") h+=viewSchedule();
@@ -1404,10 +1406,10 @@ function render(){
 function renderNav(){
   const all=S.ready.stores?allCalc():[]; const late=S.ready.stores?actions(all).filter(a=>a.kind==="late").length:0;
   const cur=S.view==="cn"?"tong-quan":S.view==="ch"?"cua-hang":S.view;
-  const t=[["tong-quan","Tổng quan","grid",all.filter(c=>c.sk==="run").length,false],["cua-hang","Danh sách cửa hàng","list",0,false],["cap-nhat-lich","Lịch khai trương","cal",0,false],["bao-cao-kpi","Báo cáo KPI","flag",0,false],["lich","Lịch tiến độ","chart",0,false],["relayout","Kế hoạch relayout","store",0,false]];
+  const t=[["tong-quan","Tổng quan","grid",all.filter(c=>c.sk==="run").length,false],["cua-hang","Danh sách cửa hàng","list",0,false],["de-xuat","Địa chỉ đề xuất","bulb",(()=>{const a=wpItems();return a.length?a.filter(p=>!wpStore(p)).length:0;})(),false],["cap-nhat-lich","Lịch khai trương","cal",0,false],["bao-cao-kpi","Báo cáo KPI","flag",0,false],["lich","Lịch tiến độ","chart",0,false],["relayout","Kế hoạch relayout","store",0,false]];
   document.querySelectorAll(".cfg-ico").forEach(a=>{if(!a.firstChild)a.innerHTML=ic("cog");if(cur==="cau-hinh")a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
   document.getElementById("nav").innerHTML=t.map(([k,l,i,n,hot])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${ic(i)}${l}${n?`<span class="cnt ${hot?"hot":""}">${n}</span>`:""}</a>`).join("");
-  document.getElementById("tabbar").innerHTML=t.map(([k,l,i,n,hot])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${ic(i)}<span>${l.replace("Việc cần xử lý","Cần xử lý").replace("Lịch tiến độ","Lịch").replace("Lịch khai trương","Khai trương").replace("Kế hoạch relayout","Relayout").replace("Danh sách cửa hàng","Cửa hàng").replace("Báo cáo KPI","KPI")}</span>${hot&&n?`<span class="dot">${n}</span>`:""}</a>`).join("");
+  document.getElementById("tabbar").innerHTML=t.map(([k,l,i,n,hot])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${ic(i)}<span>${l.replace("Việc cần xử lý","Cần xử lý").replace("Lịch tiến độ","Lịch").replace("Lịch khai trương","Khai trương").replace("Kế hoạch relayout","Relayout").replace("Danh sách cửa hàng","Cửa hàng").replace("Địa chỉ đề xuất","Đề xuất").replace("Báo cáo KPI","KPI")}</span>${hot&&n?`<span class="dot">${n}</span>`:""}</a>`).join("");
 }
 function pill(k,t,cls){return `<span class="pill ${k} ${cls||""}">${esc(t)}</span>`;}
 function dots(c){
@@ -2532,6 +2534,49 @@ app.addEventListener("change",e=>{const el=e.target;
   if(el.id==="chRl"&&S.view==="ch"){msSave(S.chId,{rlId:el.value});toast(el.value?"Đã liên kết kế hoạch relayout":"Đã bỏ liên kết relayout");}
 });
 app.addEventListener("input",e=>{if(e.target.id==="chQ"){S.chQ=e.target.value;render();const i=document.getElementById("chQ");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}}});
+/* ---------- ĐỊA CHỈ ĐỀ XUẤT (đồng bộ từ WF 626 · Ký hợp đồng nhà thuê, qua extension) ---------- */
+const WP_ID="__wf";
+function wpRec(){return DATA.stores[WP_ID];}
+function wpItems(){const r=wpRec();return r&&r.items?Object.entries(r.items).filter(([,x])=>x&&!x._del).map(([id,x])=>({id,...x})):[];}
+function wpEnsure(){if(!wpRec())commit({t:"create",store:{id:WP_ID,name:"⚙ Địa chỉ đề xuất từ WF 626 (dữ liệu hệ thống — không xoá)",kind:"wfaddr",items:{}}},true);}
+function wpKey(s){let h=msNorm(s).replace(/\(.*?\)/g,"").replace(/\(?relayout\)?/g,"").replace(/^\s*shop\s*-\s*/,"");h=h.split(/,| - (?![0-9])|\+/)[0].trim().replace(/^(so|tang \d+|l\d+)\s+/,"");
+  const nums=new Set();let rest=h;const m=h.match(/^((?:[a-z]?\d+[a-z]?(?:[\/-]\d+[a-z]?)?)(?:\s*-\s*[a-z]?\d+[a-z]?)*)\s+(.*)$/);
+  if(m){m[1].split(/\s*-\s*/).forEach(x=>nums.add(x.replace(/\s/g,"")));nums.add(m[1].replace(/\s/g,""));rest=m[2];}
+  return {nums,street:rest.replace(/\b(duong|pho|d\.)\s*/g,"").replace(/[^a-z0-9\/]/g,"")};}
+function wpSame(a,b){if(!a.street||!b.street)return false;
+  if(a.street!==b.street){const [s,l]=a.street.length<b.street.length?[a.street,b.street]:[b.street,a.street];if(s.length<5||!l.startsWith(s)||l.length-s.length>12||!a.nums.size||!b.nums.size)return false;}
+  if(!a.nums.size&&!b.nums.size)return a.street.length>6;for(const n of a.nums)if(b.nums.has(n))return true;return false;}
+function wpProvOk(p,x){if(!p)return true;const np=msNorm(p),rg=msNorm(x.region);if(msNorm([x.region,x.addr,x.name].join(" ")).includes(np))return true;return !rg||rg.includes(np)||np.includes(rg);}
+function wpStore(p){if(p.storeId){const s=msGet(p.storeId);if(s)return s;}const k=wpKey(p.addr);
+  return msItems().find(x=>(wpSame(k,wpKey(x.addr))||wpSame(k,wpKey(x.name)))&&wpProvOk(p.region,x))||null;}
+function wpCreateStore(id){
+  const p=wpItems().find(x=>x.id===id);if(!p||!S.canWrite)return;if(wpStore(p)){toast("Địa chỉ này đã có cửa hàng");return;}
+  const isNew=/ký mới/i.test(p.type||""),sid=uid("m"),o={name:p.shop||("SHOP - "+String(p.addr).split(",")[0].toUpperCase()),addr:p.addr||"",region:p.region||"",opStatus:isNew?"Chuẩn bị mở":"Đang hoạt động",note:"Tạo từ địa chỉ đề xuất WF 626 · "+(p.code||""),updatedAt:now(),updatedBy:S.me||""};
+  if(isNew&&p.created)o.steps={s3:{d:p.created,note:"WF ký HĐ thuê "+(p.code||""),by:S.me||"",at:now()},...(p.signed?{s4:{d:p.signed,note:"HĐ thuê đã ký",by:S.me||"",at:now()}}:{})};
+  msEnsure();commit({t:"patch",id:MS_ID,patch:{items:{[sid]:o}}});wpEnsure();commit({t:"patch",id:WP_ID,patch:{items:{[id]:{storeId:sid}}}});toast("Đã tạo cửa hàng “"+o.name+"”");
+}
+function viewProposals(){
+  const all=wpItems().map(p=>({...p,st:wpStore(p)})),q=msNorm(S.wpQ||""),f=S.wpF||"all",ty=S.wpT||"";
+  const F=[["all","Tất cả",()=>true],["no","Chưa có cửa hàng",x=>!x.st],["yes","Đã có cửa hàng",x=>!!x.st]],fx=F.find(z=>z[0]===f)||F[0];
+  const types=[...new Set(all.map(x=>x.type).filter(Boolean))].sort();
+  const list=all.filter(fx[2]).filter(x=>!ty||x.type===ty).filter(x=>!q||msNorm([x.code,x.addr,x.region,x.type,x.step,x.staff,x.name,x.st&&x.st.name,x.st&&x.st.code].join(" ")).includes(q))
+    .sort((a,b)=>String(b.created||"").localeCompare(String(a.created||""))||String(a.addr).localeCompare(String(b.addr),"vi"));
+  let h=`<div class="ph"><div><span class="eb">Workflow 626 · Ký hợp đồng nhà thuê</span><h1>Địa chỉ đề xuất</h1><p>Địa chỉ lấy từ workflow ký hợp đồng thuê. Khi địa chỉ đã có trong Danh sách cửa hàng, cột “Cửa hàng” hiện tên cửa hàng — địa điểm đó đã hoàn tất.</p></div>
+    <div class="right">${(wpRec()||{}).syncedAt?`<span class="muted" style="font-size:12.5px">Đồng bộ lúc ${esc(new Date(wpRec().syncedAt).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit",year:"numeric"}))}</span>`:""}</div></div>`;
+  if(!all.length) return h+`<div class="panel empty"><b>Chưa có địa chỉ đề xuất</b>Cài extension “Rà soát WF 626” trên Chrome, đăng nhập work.hasaki.vn và tool này, rồi bấm “Rà soát & đồng bộ”. Extension sẽ tự đưa địa chỉ từ workflow vào đây.</div>`;
+  const done=all.filter(x=>x.st).length,late=all.filter(x=>!x.done&&x.late).length;
+  h+=`<div class="rl-kpis ms-k4">${[["Tổng địa chỉ đề xuất",all.length,"na",types.length?types.join(" · "):""],["Đã có cửa hàng (hoàn tất)",done,"ok",""],["Chưa có cửa hàng",all.length-done,"run",""],["WF đang trễ bước",late,"hold",""]].map(([l,v,k,sub])=>`<div class="rl-k k-${k}"><span>${l}</span><b>${v}</b>${sub?`<small>${esc(sub)}</small>`:""}</div>`).join("")}</div>`;
+  h+=`<section class="sec" style="margin-top:18px"><div class="sec-h"><div class="seg-f" role="group" aria-label="Lọc">${F.map(z=>`<button type="button" data-wpf="${z[0]}" aria-pressed="${fx[0]===z[0]}">${z[1]}<span class="c">${all.filter(z[2]).length}</span></button>`).join("")}</div>
+    <div class="right">${types.length>1?`<select class="in" id="wpT" aria-label="Loại" style="width:auto;min-width:130px"><option value="">Mọi loại</option>${types.map(t=>`<option ${t===ty?"selected":""}>${esc(t)}</option>`).join("")}</select>`:""}<label class="search">${ic("search")}<input class="in" id="wpQ" type="search" placeholder="Tìm địa chỉ, mã WF…" value="${esc(S.wpQ||"")}"></label></div></div>`;
+  if(!list.length) return h+`<div class="panel empty"><b>Không có địa chỉ phù hợp</b>Chọn bộ lọc khác hoặc xoá từ khoá tìm kiếm.</div></section>`;
+  h+=`<div class="rl-sheet ms-sheet wp-sheet"><table><colgroup><col style="width:50px"><col style="width:118px"><col style="width:92px"><col><col style="width:120px"><col style="width:22%"><col style="width:96px"><col style="width:21%"></colgroup><thead><tr><th>STT</th><th>Mã WF</th><th>Loại</th><th>Địa chỉ đề xuất</th><th>Khu vực</th><th>Bước WF hiện tại</th><th>Ngày tạo</th><th>Cửa hàng</th></tr></thead><tbody>${list.map((x,i)=>`<tr class="rl-row ${x.st?"wp-done":""}"><td class="c">${i+1}</td><td class="c"><a href="https://work.hasaki.vn/tasks?task_id=${esc(x.tid||String(x.id).replace(/^t/,""))}" target="_blank" rel="noopener">${esc(x.code||"")}</a></td><td class="c">${esc(x.type||"")}</td><td><b>${esc(x.addr||"")}</b></td><td class="c">${esc(x.region||"")}</td><td>${x.done?pill("ok","WF hoàn thành"):esc(x.step||"—")}${!x.done&&x.late?" "+pill("late","trễ"):""}${x.staff&&!x.done?`<small>${esc(x.staff)}</small>`:""}${x.signed?`<small>Đã ký HĐ ${fdy(x.signed)}</small>`:""}</td><td class="c">${x.created?fdy(x.created):""}</td><td>${x.st?`<a class="wp-st" href="#ch-${esc(x.st.id)}">${pill("ok","Hoàn tất")} <b>${esc((x.st.code?x.st.code+" · ":"")+(x.st.name||""))}</b></a>`:(S.canWrite?`<button class="btn sm" type="button" data-wpnew="${esc(x.id)}">${ic("plus")}Tạo cửa hàng</button>`:'<span class="muted">Chưa có</span>')}</td></tr>`).join("")}</tbody></table></div>`;
+  return h+`</section>`;
+}
+app.addEventListener("click",e=>{const t=e.target.closest("[data-wpf],[data-wpnew]");if(!t)return;
+  if(t.dataset.wpf){S.wpF=t.dataset.wpf;render();return;}
+  if(t.dataset.wpnew){if(confirm("Tạo cửa hàng mới trong Danh sách cửa hàng từ địa chỉ này?"))wpCreateStore(t.dataset.wpnew);}});
+app.addEventListener("change",e=>{if(e.target.id==="wpT"){S.wpT=e.target.value;render();}});
+app.addEventListener("input",e=>{if(e.target.id==="wpQ"){S.wpQ=e.target.value;render();const i=document.getElementById("wpQ");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}}});
 /* ---------- KẾ HOẠCH RELAYOUT (lưu trong bản ghi đặc biệt "__rl") ---------- */
 const RL_ID="__rl";
 const RL_LAYOUT=["Chưa duyệt","Đang duyệt","Đã duyệt Layout","Cancel"];
@@ -2962,6 +3007,7 @@ function route(){
   if(h.startsWith("cn-")){S.view="cn";S.storeId=h.slice(3);}
   else if(h.startsWith("ch-")){S.view="ch";S.chId=h.slice(3);}
   else if(h==="cua-hang") S.view="cua-hang";
+  else if(h==="de-xuat") S.view="de-xuat";
   else if(["lich","cap-nhat-lich","cau-hinh","relayout","bao-cao-kpi"].includes(h)) S.view=h;
   else S.view="tong-quan";
   if(S.view!=="cau-hinh") S.cfgDraft=null;
