@@ -2551,7 +2551,7 @@ function wpSame(a,b){if(!a.street||!b.street)return false;
 function wpProvOk(p,x){if(!p)return true;const np=msNorm(p),rg=msNorm(x.region);if(msNorm([x.region,x.addr,x.name].join(" ")).includes(np))return true;return !rg||rg.includes(np)||np.includes(rg);}
 function wpStore(p){if(p.storeId){const s=msGet(p.storeId);if(s)return s;}const k=wpKey(p.addr);
   return msItems().find(x=>(wpSame(k,wpKey(x.addr))||wpSame(k,wpKey(x.name)))&&wpProvOk(p.region,x))||null;}
-function wpRes(p){if(/không duyệt/i.test(p.result||""))return "no";if(/đồng ý ký/i.test(p.result||""))return "ok";if(p.done)return "done";return "run";}
+function wpRes(p){if(/không duyệt|không ký/i.test(p.result||""))return "no";if(/đồng ý ký/i.test(p.result||""))return "ok";if(p.done)return "done";return "run";}
 function wpCn(p){const k=wpKey(p.addr);const c=Object.values(S.stores).filter(s=>(wpSame(k,wpKey(s.name))||wpSame(k,wpKey(s.addr)))&&wpProvOk(p.region,{region:"",addr:s.addr||"",name:s.name||""}));return c.sort((a,b)=>String(b.buildStart||b.handover||"").localeCompare(String(a.buildStart||a.handover||"")))[0]||null;}
 function wpPrice(v){const n=Number(String(v||"").replace(/[^\d]/g,""));if(!n)return "";if(n<1e11&&n%1e5===0)return (n/1e6).toLocaleString("vi-VN")+" tr/tháng";return n.toLocaleString("vi-VN")+" đ";}
 function wpCreateStore(id){
@@ -2564,7 +2564,7 @@ function wpCreateStore(id){
 function viewProposals(){
   const all=wpItems().filter(p=>/^p\d/.test(p.id)).map(p=>({...p,cn:wpCn(p),rs:wpRes(p)})),q=msNorm(S.wpQ||""),f=S.wpF||"all";
   const miss=x=>x.rs==="ok"&&!x.wf626;
-  const F=[["all","Tất cả",()=>true],["run","Đang xử lý",x=>x.rs==="run"],["ok","Đồng ý ký HĐ",x=>x.rs==="ok"],["miss","Chưa khởi tạo WF 626",miss],["no","Không duyệt",x=>x.rs==="no"],["cn","Có lịch thi công",x=>!!x.cn],["fu","Cần theo dõi",x=>x.rs!=="no"&&!x.cn]],fx=F.find(z=>z[0]===f)||F[0];
+  const F=[["all","Tất cả",()=>true],["run","Đang xử lý",x=>x.rs==="run"],["ok","Đồng ý ký HĐ",x=>x.rs==="ok"],["miss","Chưa khởi tạo WF 626",miss],["no","Không duyệt / không ký",x=>x.rs==="no"],["cn","Có lịch thi công",x=>!!x.cn],["fu","Cần theo dõi",x=>x.rs!=="no"&&!x.cn]],fx=F.find(z=>z[0]===f)||F[0];
   const list=all.filter(fx[2]).filter(x=>!q||msNorm([x.code,x.addr,x.region,x.step,x.staff,x.source,x.result,x.wf626&&x.wf626.code,x.wf626&&x.wf626.step,x.cn&&x.cn.name].join(" ")).includes(q))
     .sort((a,b)=>String(b.created||"").localeCompare(String(a.created||""))||String(a.addr).localeCompare(String(b.addr),"vi"));
   const rec=wpRec()||{};
@@ -2572,13 +2572,13 @@ function viewProposals(){
     <div class="right">${rec.syncedAt?`<span class="muted" style="font-size:12.5px">Đồng bộ lúc ${esc(new Date(rec.syncedAt).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit",year:"numeric"}))}</span>`:""}</div></div>`;
   if(!all.length) return h+`<div class="panel empty"><b>Chưa có địa chỉ đề xuất</b>Cập nhật extension lên bản 1.2 (đọc WF 666), đăng nhập work.hasaki.vn và tool này, rồi bấm “Rà soát &amp; đồng bộ”.</div>`;
   const n=k=>all.filter(x=>x.rs===k).length,okN=n("ok"),missN=all.filter(miss).length;
-  h+=`<div class="rl-kpis ms-k4">${[["Tổng địa chỉ đề xuất",all.length,"na",all.filter(x=>x.cn).length+" đã có lịch thi công"],["Đang xử lý (WF 666)",n("run"),"run",all.filter(x=>x.rs==="run"&&x.late).length?all.filter(x=>x.rs==="run"&&x.late).length+" đang trễ bước":""],["Đồng ý ký HĐ",okN,"ok",okN?(okN-missN)+" đã có WF 626 · "+missN+" chưa khởi tạo":""],["Không duyệt",n("no"),"hold",""]].map(([l,v,k,sub])=>`<div class="rl-k k-${k}"><span>${l}</span><b>${v}</b>${sub?`<small>${esc(sub)}</small>`:""}</div>`).join("")}</div>`;
+  h+=`<div class="rl-kpis ms-k4">${[["Tổng địa chỉ đề xuất",all.length,"na",all.filter(x=>x.cn).length+" đã có lịch thi công"],["Đang xử lý (WF 666)",n("run"),"run",all.filter(x=>x.rs==="run"&&x.late).length?all.filter(x=>x.rs==="run"&&x.late).length+" đang trễ bước":""],["Đồng ý ký HĐ",okN,"ok",okN?(okN-missN)+" đã có WF 626 · "+missN+" chưa khởi tạo":""],["Không duyệt / không ký",n("no"),"hold",""]].map(([l,v,k,sub])=>`<div class="rl-k k-${k}"><span>${l}</span><b>${v}</b>${sub?`<small>${esc(sub)}</small>`:""}</div>`).join("")}</div>`;
   h+=`<section class="sec" style="margin-top:18px"><div class="sec-h"><div class="seg-f" role="group" aria-label="Lọc">${F.map(z=>`<button type="button" data-wpf="${z[0]}" aria-pressed="${fx[0]===z[0]}">${z[1]}<span class="c">${all.filter(z[2]).length}</span></button>`).join("")}</div>
     <div class="right"><label class="search">${ic("search")}<input class="in" id="wpQ" type="search" placeholder="Tìm địa chỉ, mã WF…" value="${esc(S.wpQ||"")}"></label></div></div>`;
   if(!list.length) return h+`<div class="panel empty"><b>Không có địa chỉ phù hợp</b>Chọn bộ lọc khác hoặc xoá từ khoá tìm kiếm.</div></section>`;
   const wl=id=>`https://work.hasaki.vn/tasks?task_id=${esc(id)}`;
   h+=`<div class="rl-sheet ms-sheet wp-sheet"><table><colgroup><col style="width:46px"><col style="width:132px"><col><col style="width:100px"><col style="width:17%"><col style="width:17%"><col style="width:92px"><col style="width:13%"></colgroup><thead><tr><th>STT</th><th>Mã WF 666</th><th>Địa chỉ đề xuất</th><th>Khu vực</th><th>WF 666 · Liên hệ MB</th><th>WF 626 · Ký HĐ thuê</th><th>Ngày tạo</th><th>Ngày thi công</th></tr></thead><tbody>${list.map((x,i)=>{
-    const s666=x.rs==="no"?pill("late","Không duyệt")+(x.reason?`<small>Lý do: ${esc(x.reason)}</small>`:""):x.rs==="ok"?pill("ok","Đồng ý ký HĐ")+(x.finished?`<small>${fdy(x.finished)}</small>`:""):x.rs==="done"?pill("na","Hoàn thành"):`${esc(x.step||"—")}${x.late?" "+pill("late","trễ"):""}${x.staff?`<small>${esc(x.staff)}</small>`:""}`;
+    const s666=x.rs==="no"?pill("late",/không ký/i.test(x.result||"")?"Không ký HĐ":"Không duyệt")+(x.reason?`<small>Lý do: ${esc(x.reason)}</small>`:""):x.rs==="ok"?pill("ok","Đồng ý ký HĐ")+(x.finished?`<small>${fdy(x.finished)}</small>`:""):x.rs==="done"?pill("na","Hoàn thành"):`${esc(x.step||"—")}${x.late?" "+pill("late","trễ"):""}${x.staff?`<small>${esc(x.staff)}</small>`:""}`;
     const w=x.wf626,s626=w?`<a href="${wl(w.id)}" target="_blank" rel="noopener">${esc(w.code)}</a> ${w.done?pill("ok","Hoàn thành"):""}${w.done?"":`<div>${esc(w.step||"—")}${w.late?" "+pill("late","trễ"):""}</div>`}${w.staff&&!w.done?`<small>${esc(w.staff)}</small>`:""}${w.signed?`<small>Đã ký HĐ ${fdy(w.signed)}</small>`:""}`
       :x.rs==="ok"?`<span class="wp-miss">${ic("alert")}Chưa khởi tạo WF 626</span>`:'<span class="muted">—</span>';
     const meta=[x.area,wpPrice(x.price),x.source].filter(Boolean).join(" · ");
