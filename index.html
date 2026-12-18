@@ -1093,6 +1093,7 @@ body.locked #app,body.locked .shell{visibility:hidden}
 .rl-sheet td b{font-weight:650}.rl-sheet td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
 .rl-sheet tbody tr:nth-child(even) td{background:#FAFCFB}
 .rl-row{cursor:pointer}.rl-row:hover td{background:#F8FAFB}
+.sl-sheet table{min-width:1100px}.sl-sheet td:nth-child(8){font-size:12.5px}.sl-sheet td.c{white-space:normal}.sl-sheet tr.sl-yes td:nth-child(7){background:#EEF8F2}.sl-row:focus-visible td{background:#EEF5F1}.sl-sel{width:auto;max-width:240px}
 .ms-steps{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;min-width:0}.ms-steps i{display:block;height:5px;border-radius:3px;background:#E3E8EE}.ms-st.done i{background:#2F7D5B}.ms-st.cur i{background:#3B5BDB}
 .ms-steps.big{gap:6px;overflow-x:auto}.ms-steps.big .ms-st{min-width:78px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 2px 6px;background:none;border:0;border-radius:8px;font:inherit;color:var(--muted);text-align:center}.ms-steps.big i{width:100%;height:7px}
 .ms-st .l{font-size:12.5px;line-height:1.25}.ms-st .d{font-size:11px;min-height:14px;color:var(--muted)}.ms-st.cur .l{color:#3B5BDB;font-weight:700}.ms-st.done .l{color:var(--ink)}
@@ -1173,6 +1174,7 @@ const ICON={
  plus:'<path d="M12 5v14M5 12h14"/>',
  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
  sync:'<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
  bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'
 };
 const ic=(n,cls)=>`<svg class="i ${cls||""}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
@@ -1389,6 +1391,7 @@ function render(){
   else if(S.view==="viec-can-xu-ly") h+=viewActions();
   else if(S.view==="lich") h+=viewTimeline();
   else if(S.view==="relayout") h+=viewRelayout();
+  else if(S.view==="dien-mat-troi") h+=viewSolar();
   else if(S.view==="cua-hang") h+=viewStores();
   else if(S.view==="de-xuat") h+=viewProposals();
   else if(S.view==="ch") h+=viewStoreMaster();
@@ -1406,10 +1409,10 @@ function render(){
 function renderNav(){
   const all=S.ready.stores?allCalc():[]; const late=S.ready.stores?actions(all).filter(a=>a.kind==="late").length:0;
   const cur=S.view==="cn"?"tong-quan":S.view==="ch"?"cua-hang":S.view;
-  const t=[["tong-quan","Tổng quan","grid",all.filter(c=>c.sk==="run").length,false],["de-xuat","Địa chỉ đề xuất","bulb",wpItems().filter(p=>/^p\d/.test(p.id)&&wpRes(p)==="ok"&&!p.wf626).length,true],["cap-nhat-lich","Lịch khai trương","cal",0,false],["bao-cao-kpi","Báo cáo KPI","flag",0,false],["lich","Lịch tiến độ","chart",0,false],["relayout","Kế hoạch relayout","store",0,false],["cua-hang","Danh sách cửa hàng","list",0,false]];
+  const t=[["tong-quan","Tổng quan","grid",all.filter(c=>c.sk==="run").length,false],["de-xuat","Địa chỉ đề xuất","bulb",wpItems().filter(p=>/^p\d/.test(p.id)&&wpRes(p)==="ok"&&!p.wf626).length,true],["cap-nhat-lich","Lịch khai trương","cal",0,false],["bao-cao-kpi","Báo cáo KPI","flag",0,false],["lich","Lịch tiến độ","chart",0,false],["relayout","Kế hoạch relayout","store",0,false],["cua-hang","Danh sách cửa hàng","list",0,false],["dien-mat-troi","Điện mặt trời","sun",0,false]];
   document.querySelectorAll(".cfg-ico").forEach(a=>{if(!a.firstChild)a.innerHTML=ic("cog");if(cur==="cau-hinh")a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
   document.getElementById("nav").innerHTML=t.map(([k,l,i,n,hot])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${ic(i)}${l}${n?`<span class="cnt ${hot?"hot":""}">${n}</span>`:""}</a>`).join("");
-  document.getElementById("tabbar").innerHTML=t.map(([k,l,i,n,hot])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${ic(i)}<span>${l.replace("Việc cần xử lý","Cần xử lý").replace("Lịch tiến độ","Lịch").replace("Lịch khai trương","Khai trương").replace("Kế hoạch relayout","Relayout").replace("Danh sách cửa hàng","Cửa hàng").replace("Địa chỉ đề xuất","Đề xuất").replace("Báo cáo KPI","KPI")}</span>${hot&&n?`<span class="dot">${n}</span>`:""}</a>`).join("");
+  document.getElementById("tabbar").innerHTML=t.map(([k,l,i,n,hot])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${ic(i)}<span>${l.replace("Việc cần xử lý","Cần xử lý").replace("Lịch tiến độ","Lịch").replace("Lịch khai trương","Khai trương").replace("Kế hoạch relayout","Relayout").replace("Danh sách cửa hàng","Cửa hàng").replace("Điện mặt trời","Mặt trời").replace("Địa chỉ đề xuất","Đề xuất").replace("Báo cáo KPI","KPI")}</span>${hot&&n?`<span class="dot">${n}</span>`:""}</a>`).join("");
 }
 function pill(k,t,cls){return `<span class="pill ${k} ${cls||""}">${esc(t)}</span>`;}
 function dots(c){
@@ -2150,7 +2153,7 @@ async function importJson(file){
 
 /* ---------- events ---------- */
 app.addEventListener("click",e=>{if(e.target.closest("a"))return;const r=e.target.closest("[data-rledit]");if(r){e.preventDefault();rlForm(r.dataset.rledit);}});
-app.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("rl-row"))rlForm(e.target.dataset.rledit);});
+app.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("rl-row")&&e.target.dataset.rledit!=null)rlForm(e.target.dataset.rledit);});
 app.addEventListener("toggle",e=>{if(e.target&&e.target.id==="secCd")S.secCOpen=e.target.open;},true);
 app.addEventListener("change",e=>{
   const el=e.target;
@@ -2737,6 +2740,135 @@ function kpiCsv(){
 function rlCsv(){const rows=[RL_F.map(f=>f[1])];rlItems().sort((a,b)=>String(a.stt).localeCompare(String(b.stt),"vi",{numeric:true})).forEach(x=>rows.push(RL_F.map(([k,,t])=>t==="date"&&x[k]?fdy(x[k]):x[k]??"")));
   const csv="﻿"+rows.map(r=>r.map(v=>{v=String(v??"");return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",")).join("\r\n");download("ke-hoach-relayout-"+today()+".csv",csv,"text/csv;charset=utf-8");}
 
+/* ---------- Danh sách chi nhánh lắp điện năng lượng mặt trời (bản ghi hệ thống __sl) — theo file "DS CÁC CHI NHÁNH LẮP ĐIỆN NLMT", tab "Tất cả chi nhánh" ---------- */
+const SL_ID="__sl";
+const SL_OP=["Đang hoạt động","Sắp khai trương","Tạm đóng","Đã đóng"];
+const SL_YN=["Chưa lắp","Đã lắp"];
+const SL_F=[["code","Mã CN","text"],["name","Tên shop","text"],["addr","Địa chỉ mới","text"],["region","Tỉnh/TP (mới)","text"],["openDate","Ngày khai trương","text"],
+  ["opStatus","Tình trạng","sel",SL_OP],["solar","Đã lắp NLMT?","sel",SL_YN],["contractor","Nhà thầu NLMT","text"]];
+const SL_FORM=["code","region","openDate","name","addr","opStatus","solar","contractor"];
+function slRec(){return DATA.stores[SL_ID];}
+function slItems(){const r=slRec();return r&&r.items?Object.entries(r.items).filter(([,x])=>x&&!x._del).map(([id,x])=>({id,...x})):[];}
+function slEnsure(){if(!slRec())commit({t:"create",store:{id:SL_ID,name:"⚙ Danh sách chi nhánh lắp điện NLMT (dữ liệu hệ thống — không xoá)",kind:"solar",items:{}}},true);}
+function slSave(id,patch,quiet){if(!S.canWrite)return;slEnsure();commit({t:"patch",id:SL_ID,patch:{items:{[id]:{...patch,updatedAt:now(),updatedBy:S.me||""}}}},quiet);}
+function slYes(x){return x.solar==="Đã lắp";}
+function slOp(x){return x.opStatus||"Đang hoạt động";}
+function slCodeKey(v){return String(v||"").trim().toLowerCase();}
+function slRowKey(x){return msNorm(x.name)+"|"+msNorm(x.addr);}
+/* ngày khai trương giữ nguyên chữ như file (có dòng ghi khoảng ngày); khoá sắp xếp lấy ngày/tháng đầu tiên + năm cuối cùng */
+function slDKey(v){v=String(v||"");const y=(v.match(/\d{4}(?!.*\d{4})/)||[])[0],dm=v.match(/(\d{1,2})\s*\/\s*(\d{1,2})/);return y&&dm?y+"-"+p2(+dm[2])+"-"+p2(+dm[1]):"";}
+function slContractors(){const s=new Set(["CÔNG TY CỔ PHẦN XSOLAR","CÔNG TY TNHH TIẾN DŨNG SOLAR","CÔNG TY CỔ PHẦN XÂY DỰNG THƯƠNG MẠI HOÀNG VINH PHÁT","CÔNG TY CỔ PHẦN CÔNG NGHỆ NĂNG LƯỢNG TÁI TẠO VƯƠNG NĂNG"]);slItems().forEach(x=>{const c=String(x.contractor||"").trim();if(c)s.add(c);});return [...s].sort((a,b)=>a.localeCompare(b,"vi"));}
+function viewSolar(){
+  const all=slItems(),q=(S.slQ||"").trim().toLowerCase();
+  const RG=[...new Set(all.map(x=>String(x.region||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"vi")),rf=RG.includes(S.slR)?S.slR:"";
+  const CT=[...new Set(all.map(x=>String(x.contractor||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"vi")),cf=CT.includes(S.slC)?S.slC:"";
+  const base=all.filter(x=>!rf||String(x.region||"").trim()===rf).filter(x=>!cf||String(x.contractor||"").trim()===cf);
+  const F=[["all","Tất cả",()=>true],["yes","Đã lắp",slYes],["no","Chưa lắp",x=>!slYes(x)]];
+  const fx=F.find(z=>z[0]===S.slF)||F[0];
+  const [sk,dir]=S.slSort||["code",1];
+  const val=x=>sk==="code"?(Number(x.code)||(x.code?String(x.code):Infinity*dir)):sk==="openDate"?(slDKey(x.openDate)||(dir>0?"9999":"0000")):sk==="solar"?(slYes(x)?0:1):sk==="opStatus"?slOp(x):String(x[sk]||(dir>0?"\uffff":""));
+  const list=base.filter(fx[2]).filter(x=>!q||[x.code,x.name,x.addr,x.region,x.contractor,x.openDate].join(" ").toLowerCase().includes(q))
+    .sort((a,b)=>{const p=val(a),r=val(b);return (typeof p==="number"&&typeof r==="number"?(p===r?0:p-r):String(p).localeCompare(String(r),"vi",{numeric:true}))*dir||(Number(a.code)||1e9)-(Number(b.code)||1e9);});
+  const th=(k,l)=>`<th><button type="button" class="ol-sort ${sk===k?"on":""}" data-slsort="${k}">${l}<i>${sk===k?(dir>0?"▲":"▼"):"↕"}</i></button></th>`;
+  const yes=all.filter(slYes),no=all.filter(x=>!slYes(x)),opn=a=>a.filter(x=>slOp(x)==="Đang hoạt động").length,soon=a=>a.filter(x=>slOp(x)==="Sắp khai trương").length;
+  const sub=a=>[[opn(a),"đang hoạt động"],[soon(a),"sắp khai trương"]].filter(z=>z[0]).map(z=>z.join(" ")).join(" · ");
+  let h=`<div class="ph"><div><span class="eb">Cửa hàng hiện hữu</span><h1>Danh sách chi nhánh lắp điện NLMT</h1><p>Chi nhánh đã lắp / chưa lắp điện năng lượng mặt trời và nhà thầu đã lắp. Bấm vào một dòng để cập nhật.</p></div>
+    <div class="right"><button class="btn" type="button" id="slCsv">${ic("dl")}Xuất CSV</button>${S.canWrite?`<button class="btn" type="button" id="slImport">${ic("list")}Nhập từ Excel</button><button class="btn primary" type="button" data-sledit="">${ic("plus")}Thêm chi nhánh</button>`:""}</div></div>`;
+  h+=`<div class="rl-kpis rl-k3">${[["Tổng chi nhánh",all.length,"na",sub(all)],["Đã lắp NLMT",yes.length,"ok",all.length?Math.round(yes.length/all.length*100)+"% số chi nhánh":""],["Chưa lắp NLMT",no.length,"late",sub(no)]].map(([l,n,k,s])=>`<div class="rl-k k-${k}"><span>${l}</span><b>${n}</b>${s?`<small>${esc(s)}</small>`:""}</div>`).join("")}</div>`;
+  h+=`<section class="sec" style="margin-top:18px"><div class="sec-h"><div class="seg-f" role="group" aria-label="Lọc theo NLMT">${F.map(z=>`<button type="button" data-slf="${z[0]}" aria-pressed="${fx[0]===z[0]}">${z[1]}<span class="c">${base.filter(z[2]).length}</span></button>`).join("")}</div>
+    <div class="right">${RG.length>1?`<label class="sr" for="slR">Tỉnh/TP</label><select class="in sl-sel" id="slR"><option value="">Tất cả tỉnh/TP</option>${RG.map(r=>`<option value="${esc(r)}" ${rf===r?"selected":""}>${esc(r)}</option>`).join("")}</select>`:""}${CT.length?`<label class="sr" for="slC">Nhà thầu NLMT</label><select class="in sl-sel" id="slC"><option value="">Tất cả nhà thầu</option>${CT.map(r=>`<option value="${esc(r)}" ${cf===r?"selected":""}>${esc(r)}</option>`).join("")}</select>`:""}<label class="search">${ic("search")}<input class="in" id="slQ" type="search" placeholder="Tìm mã, tên shop, địa chỉ…" value="${esc(S.slQ||"")}"></label></div></div>`;
+  if(!all.length) h+=`<div class="panel empty"><b>Chưa có danh sách chi nhánh lắp điện NLMT</b>Bấm “Nhập từ Excel” rồi dán bảng từ Google Sheet (tab “Tất cả chi nhánh”, gồm dòng tiêu đề), hoặc “Thêm chi nhánh” để khai báo từng căn.</div>`;
+  else if(!list.length) h+=`<div class="panel empty"><b>Không có chi nhánh phù hợp</b>Chọn bộ lọc khác hoặc xoá từ khoá tìm kiếm.</div>`;
+  else h+=`<div class="rl-sheet sl-sheet"><table><colgroup><col style="width:78px"><col style="width:196px"><col><col style="width:118px"><col style="width:106px"><col style="width:120px"><col style="width:100px"><col style="width:210px"></colgroup><thead><tr>${th("code","Mã CN")}${th("name","Tên shop")}${th("addr","Địa chỉ mới")}${th("region","Tỉnh/TP (mới)")}${th("openDate","Ngày khai trương")}${th("opStatus","Tình trạng")}${th("solar","Đã lắp NLMT?")}${th("contractor","Nhà thầu NLMT")}</tr></thead><tbody>${list.map(x=>{const y=slYes(x),op=slOp(x);
+      return `<tr class="rl-row sl-row ${y?"sl-yes":""}" data-sledit="${esc(x.id)}" tabindex="0"><td class="c">${esc(x.code||"")}</td><td><b>${esc(x.name||"")}</b></td><td class="wrap">${esc(x.addr||"")}</td><td>${esc(x.region||"")}</td><td class="c">${esc(x.openDate||"")}</td>
+        <td class="c">${op==="Đang hoạt động"?esc(op):pill(op==="Sắp khai trương"?"soon":"hold",op)}</td><td class="c">${pill(y?"ok":"na",y?"Đã lắp":"Chưa lắp")}</td><td class="wrap">${esc(x.contractor||"")}</td></tr>`;}).join("")}</tbody></table></div>`;
+  return h+`</section>`;
+}
+function slForm(id){
+  if(!S.canWrite)return;
+  const r=slRec(),x={...(id&&r&&r.items&&r.items[id]?r.items[id]:{opStatus:"Đang hoạt động",solar:"Chưa lắp"})};
+  if(!SL_YN.includes(x.solar))x.solar="Chưa lắp";if(!x.opStatus)x.opStatus="Đang hoạt động";
+  const WIDE=["name","addr"],bg=document.createElement("div");bg.className="mdl-bg";
+  const fld=([k,l,t,o])=>{const v=x[k]==null?"":String(x[k]);
+    const opts=t==="sel"?(o.includes(v)||!v?o:o.concat([v])):null;
+    const inp=t==="sel"?`<select class="in" id="sl-${k}">${opts.map(z=>`<option value="${esc(z)}" ${v===z?"selected":""}>${esc(z)}</option>`).join("")}</select>`
+      :`<input class="in" id="sl-${k}" type="text" ${k==="contractor"?'list="slCt" autocomplete="off"':""} ${k==="openDate"?'placeholder="dd/mm/yyyy"':""} ${k==="code"?'inputmode="numeric"':""} value="${esc(v)}">`;
+    return `<div class="field ${WIDE.includes(k)?"wide":""}"><label for="sl-${k}">${l}${k==="name"?' <span style="color:var(--late)">*</span>':""}</label>${inp}</div>`;};
+  bg.innerHTML=`<form class="mdl rl-mdl" novalidate><div class="rl-hd"><h3>${id?"Cập nhật chi nhánh":"Thêm chi nhánh vào danh sách NLMT"}</h3><button type="button" class="mdl-x" id="slX" aria-label="Đóng" title="Đóng (Esc)">${ic("x")}</button></div>
+    <datalist id="slCt">${slContractors().map(c=>`<option value="${esc(c)}"></option>`).join("")}</datalist>
+    <div class="rl-grid rl-g3">${SL_FORM.map(k=>SL_F.find(z=>z[0]===k)).map(fld).join("")}</div>
+    ${id&&x.updatedAt?`<p class="muted" style="font-size:12px;margin:0">Cập nhật lần cuối ${esc(rlAt(x.updatedAt))}${x.updatedBy?" · "+esc(x.updatedBy):""}</p>`:""}
+    <div class="err" id="slE"></div><div class="row">${id?`<button class="btn" type="button" id="slDel" style="margin-right:auto;color:var(--late)">${ic("trash")}Xoá khỏi danh sách</button>`:""}<button class="btn" type="button" id="slNo">Huỷ</button><button class="btn primary" type="submit">${id?"Lưu":"Thêm"}</button></div></form>`;
+  document.body.appendChild(bg);
+  const escK=e=>{if(e.key==="Escape")close();};
+  const close=()=>{bg.remove();document.removeEventListener("keydown",escK);};document.addEventListener("keydown",escK);
+  bg.querySelector("#slNo").onclick=close;bg.querySelector("#slX").onclick=close;let downOut=false;bg.addEventListener("mousedown",e=>{downOut=e.target===bg;});bg.addEventListener("click",e=>{if(e.target===bg&&downOut)close();});
+  setTimeout(()=>bg.querySelector(id?"#sl-solar":"#sl-code").focus(),30);
+  /* chọn nhà thầu thì tự chuyển sang "Đã lắp" */
+  const ct=bg.querySelector("#sl-contractor"),yn=bg.querySelector("#sl-solar");ct.addEventListener("change",()=>{if(ct.value.trim())yn.value="Đã lắp";});
+  const del=bg.querySelector("#slDel");if(del)del.onclick=()=>{if(confirm("Xoá “"+(x.name||x.addr||"chi nhánh")+"” khỏi danh sách NLMT?")){slSave(id,{_del:1});close();toast("Đã xoá khỏi danh sách");}};
+  bg.querySelector("form").onsubmit=e=>{e.preventDefault();const p={},er=bg.querySelector("#slE");
+    SL_F.forEach(([k])=>{const el=bg.querySelector("#sl-"+k);if(el)p[k]=String(el.value).trim();});
+    if(!p.name){er.textContent="Nhập tên shop (chưa có tên thì ghi “(Chưa đặt tên shop)”).";bg.querySelector("#sl-name").focus();return;}
+    const dup=slItems().find(y=>y.id!==id&&(p.code?slCodeKey(y.code)===slCodeKey(p.code):slRowKey(y)===slRowKey(p)));
+    if(dup){er.textContent=p.code?"Mã CN "+p.code+" đã có trong danh sách ("+(dup.name||dup.addr||"")+").":"Chi nhánh này đã có trong danh sách.";return;}
+    slSave(id||uid("sl"),p);close();toast(id?"Đã lưu":"Đã thêm “"+p.name+"” vào danh sách NLMT");};
+}
+/* nhập từ Excel / Google Sheet: dán bảng có dòng tiêu đề (cột như tab "Tất cả chi nhánh"; tab theo nhà thầu cũng nhận được) */
+const SL_HEAD=[["code",/^ma\b|ma cn|ma cua hang|ma chi nhanh|^code/],["contractor",/nha thau|don vi thi cong|don vi lap/],["addr",/dia chi/],["region",/^tinh|thanh pho|khu vuc/],
+  ["openDate",/khai truong|ngay mo/],["opStatus",/^tinh trang|^trang thai/],["solar",/nlmt|nang luong|mat troi|^da lap/],["name",/ten shop|ten cua hang|ten chi nhanh|^ten\b/]];
+const SL_SKIP=/tinh cu|^stt$|^tt$|ngay lap|ghi chu/;
+function slParseYN(v,ct){const n=msNorm(v);if(/chua|khong|^no$/.test(n))return "Chưa lắp";if(/da lap|^co\b|^x$|yes|roi|hoan thanh/.test(n))return "Đã lắp";return ct?"Đã lắp":"Chưa lắp";}
+function slParseOp(v){const n=msNorm(v);if(!n)return "";if(/sap|chuan bi/.test(n))return "Sắp khai trương";if(/tam/.test(n))return "Tạm đóng";if(/dong cua|da dong|ngung/.test(n))return "Đã đóng";if(/hoat dong/.test(n))return "Đang hoạt động";return String(v).trim();}
+function slParse(txt){
+  const lines=String(txt||"").replace(/\r/g,"").split("\n").filter(l=>l.trim());
+  const L0=lines.slice(0,60),sep=L0.some(l=>l.includes("\t"))?"\t":L0.some(l=>l.includes(";"))?";":",";
+  const split=l=>{if(sep==="\t")return l.split("\t");const out=[];let cur="",q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'&&l[i+1]==='"'){cur+='"';i++;}else if(ch==='"')q=false;else cur+=ch;}else if(ch==='"')q=true;else if(ch===sep){out.push(cur);cur="";}else cur+=ch;}out.push(cur);return out;};
+  /* dòng tiêu đề = dòng đầu tiên có cột Tên shop (bỏ qua các dòng tiêu đề/tổng hợp phía trên như ở tab nhà thầu) */
+  let hi=-1,map={};for(let i=0;i<Math.min(lines.length,60)&&hi<0;i++){const m={};split(lines[i]).map(msNorm).forEach((hd,j)=>{if(SL_SKIP.test(hd))return;const f=SL_HEAD.find(([k,re])=>re.test(hd)&&m[k]==null);if(f)m[f[0]]=j;});if(m.name!=null&&(m.code!=null||m.addr!=null)){hi=i;map=m;}}
+  if(hi<0)return {err:"Không thấy dòng tiêu đề có cột “Tên shop” và “Mã CN” / “Địa chỉ”. Hãy copy cả dòng tiêu đề."};
+  const rows=lines.slice(hi+1).map(split).map(c=>{const o={};Object.entries(map).forEach(([k,i])=>{o[k]=String(c[i]==null?"":c[i]).trim();});
+    o.solar=slParseYN(o.solar,o.contractor);if(map.opStatus!=null)o.opStatus=slParseOp(o.opStatus);return o;}).filter(o=>o.name&&(o.code||o.addr)&&!/^tong/i.test(msNorm(o.name)));
+  if(!rows.length)return {err:"Không đọc được dòng dữ liệu nào dưới dòng tiêu đề."};
+  return {rows,cols:Object.keys(map)};
+}
+function slImport(){
+  if(!S.canWrite)return;
+  const bg=document.createElement("div");bg.className="mdl-bg";
+  bg.innerHTML=`<form class="mdl rl-mdl" novalidate><div class="rl-hd"><h3>Nhập danh sách chi nhánh NLMT từ Excel / Google Sheet</h3><button type="button" class="mdl-x" id="slIX" aria-label="Đóng">${ic("x")}</button></div>
+    <p class="muted" style="font-size:13px;margin:0">Mở file “DS CÁC CHI NHÁNH LẮP ĐIỆN NLMT”, tab <b>Tất cả chi nhánh</b> → chọn cột A đến H (gồm dòng tiêu đề) → Ctrl+C → dán vào ô dưới. Cột nhận được: Mã CN, Tên shop, Địa chỉ mới, Tỉnh/TP (mới), Ngày khai trương, Tình trạng, Đã lắp NLMT?, Nhà thầu NLMT. Chi nhánh đã có (trùng Mã CN) sẽ được cập nhật, ô trống giữ nguyên dữ liệu cũ.</p>
+    <textarea class="in" id="slTxt" rows="9" placeholder="Mã CN&#9;Tên shop&#9;Địa chỉ mới&#9;Tỉnh/TP (mới)&#9;Ngày khai trương&#9;Tình trạng&#9;Đã lắp NLMT?&#9;Nhà thầu NLMT" style="font-family:ui-monospace,monospace;font-size:12.5px"></textarea>
+    <div class="ms-prev" id="slPrev"></div><div class="err" id="slIE"></div>
+    <div class="row"><button class="btn" type="button" id="slINo">Huỷ</button><button class="btn primary" type="submit" id="slGo" disabled>Nhập</button></div></form>`;
+  document.body.appendChild(bg);
+  const escK=e=>{if(e.key==="Escape")close();};const close=()=>{bg.remove();document.removeEventListener("keydown",escK);};document.addEventListener("keydown",escK);
+  bg.querySelector("#slINo").onclick=close;bg.querySelector("#slIX").onclick=close;
+  const ta=bg.querySelector("#slTxt"),pv=bg.querySelector("#slPrev"),go=bg.querySelector("#slGo"),er=bg.querySelector("#slIE");setTimeout(()=>ta.focus(),30);
+  let plan=null;
+  const prep=()=>{er.textContent="";plan=null;go.disabled=true;pv.innerHTML="";if(!ta.value.trim())return;const r=slParse(ta.value);if(r.err){er.textContent=r.err;return;}
+    const byCode={},byRow={};slItems().forEach(y=>{if(y.code)byCode[slCodeKey(y.code)]=y.id;else byRow[slRowKey(y)]=y.id;});
+    const items={};let add=0,upd=0,yes=0;r.rows.forEach(o=>{const id=o.code?byCode[slCodeKey(o.code)]:byRow[slRowKey(o)];const p={};Object.entries(o).forEach(([k,v])=>{if(v!==""&&v!=null)p[k]=v;});if(p.solar==="Đã lắp")yes++;
+      const st={updatedAt:now(),updatedBy:S.me||""};
+      if(id){if(!items[id])upd++;items[id]={...(items[id]||{}),...p,...st};}else{add++;if(!p.opStatus)p.opStatus="Đang hoạt động";const nid=uid("sl");items[nid]={...p,...st};if(p.code)byCode[slCodeKey(p.code)]=nid;else byRow[slRowKey(p)]=nid;}});
+    plan=items;go.disabled=false;
+    const lbl=Object.fromEntries(SL_F.map(([k,l])=>[k,l]));
+    pv.innerHTML=`<b>${r.rows.length} chi nhánh</b> (${yes} đã lắp · ${r.rows.length-yes} chưa lắp) · ${add} thêm mới · ${upd} cập nhật<br><span class="muted">Cột nhận được: ${r.cols.map(k=>esc(lbl[k]||k)).join(", ")}</span>`;};
+  ta.addEventListener("input",prep);
+  bg.querySelector("form").onsubmit=e=>{e.preventDefault();if(!plan)return;slEnsure();commit({t:"patch",id:SL_ID,patch:{items:plan}});close();toast("Đã nhập "+Object.keys(plan).length+" chi nhánh vào danh sách NLMT");};
+}
+function slCsv(){const rows=[SL_F.map(f=>f[1])];
+  slItems().sort((a,b)=>(Number(a.code)||1e9)-(Number(b.code)||1e9)||String(a.name||"").localeCompare(String(b.name||""),"vi"))
+    .forEach(x=>rows.push(SL_F.map(([k])=>k==="solar"?(slYes(x)?"Đã lắp":"Chưa lắp"):k==="opStatus"?slOp(x):x[k]??"")));
+  const csv="\ufeff"+rows.map(r=>r.map(v=>{v=String(v??"");return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",")).join("\r\n");download("ds-chi-nhanh-lap-dien-nlmt-"+today()+".csv",csv,"text/csv;charset=utf-8");}
+app.addEventListener("click",e=>{if(e.target.closest("a"))return;const r=e.target.closest("[data-sledit]");if(r){e.preventDefault();slForm(r.dataset.sledit);return;}
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.slf!=null){S.slF=t.dataset.slf;render();return;}
+  if(t.dataset.slsort){const k=t.dataset.slsort,c=S.slSort||["code",1];S.slSort=[k,c[0]===k?-c[1]:1];render();return;}
+  if(t.id==="slCsv"){slCsv();return;}if(t.id==="slImport"){slImport();return;}});
+app.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.sledit!=null&&e.target.tagName==="TR")slForm(e.target.dataset.sledit);});
+app.addEventListener("input",e=>{if(e.target.id==="slQ"){S.slQ=e.target.value;render();}});
+app.addEventListener("change",e=>{if(e.target.id==="slR"){S.slR=e.target.value;render();}if(e.target.id==="slC"){S.slC=e.target.value;render();}});
+
 /* ---------- đồng bộ task: trang gọi thẳng API wshr ---------- */
 function syncBtn(id,label){if(!S.syncEnabled||!S.canWrite)return "";return `<button class="btn" type="button" id="${id}" ${S.syncing?"disabled":""}>${ic("sync")}${S.syncing?"Đang đồng bộ…":label}</button>`;}
 function syncInfo(){
@@ -3041,7 +3173,7 @@ function route(){
   else if(h.startsWith("ch-")){S.view="ch";S.chId=h.slice(3);}
   else if(h==="cua-hang") S.view="cua-hang";
   else if(h==="de-xuat") S.view="de-xuat";
-  else if(["lich","cap-nhat-lich","cau-hinh","relayout","bao-cao-kpi"].includes(h)) S.view=h;
+  else if(["lich","cap-nhat-lich","cau-hinh","relayout","bao-cao-kpi","dien-mat-troi"].includes(h)) S.view=h;
   else S.view="tong-quan";
   if(S.view!=="cau-hinh") S.cfgDraft=null;
   render();window.scrollTo(0,0);playIntro();
